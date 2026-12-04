@@ -8,6 +8,7 @@
     <script src="/theme.js"></script>
     <script src="/announce.js"></script>
     <script src="/fx.js" defer></script>
+    <script src="/tilt.js" defer></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
@@ -69,13 +70,14 @@
         [hidden] { display: none !important; }
     </style>
     <link href="/shine.css" rel="stylesheet">
+    <link href="/glass.css" rel="stylesheet">
 </head>
 <body>
     <a class="home" href="/"><i class="fa-solid fa-house"></i> Home</a>
     <main class="wrap">
         <div id="msg" class="empty" hidden></div>
         <div id="prof" hidden>
-            <div class="card">
+            <div class="card" data-tilt="3.5">
                 <div class="banner" id="banner"></div>
                 <div class="head">
                     <div class="acts" id="acts" hidden>
