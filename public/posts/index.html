@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Posts | standy.best</title>
+    <style>:root{--accent:#e4e4e7;--accent-rgb:228 228 231;--accent-mid:#a1a1aa;--accent-dark:#52525b;--soft-rgb:212 212 216;--bg:#050506;--bg2:#0a0a0b}</style>
+    <script src="/theme.js"></script>
+    <script src="/announce.js"></script>
+    <script src="/fx.js" defer></script>
+    <script src="/tilt.js" defer></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--accent); }
+        .home { z-index: 40; position: fixed; top: 16px; left: 16px; display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; color: var(--accent); text-decoration: none; font-size: 13px; font-weight: 600; }
+        .wrap { position: relative; z-index: 10; width: 100%; max-width: 760px; margin: 0 auto; padding: 84px 16px 70px; }
+        h1 { margin: 0 0 4px; font-size: clamp(28px, 6vw, 40px); font-weight: 700; letter-spacing: -.02em !important; text-align: center; }
+        .sub { margin: 0 0 26px; text-align: center; font-size: 13px; opacity: .6; }
+        .post-card { padding: 22px 24px; margin-bottom: 16px; border-radius: 22px; position: relative; }
+        .post-card h2 { margin: 0 0 4px; font-size: 19px; font-weight: 600; overflow-wrap: anywhere; }
+        .meta { font-size: 12px; opacity: .55; margin-bottom: 12px; }
+        .pin { display: inline-flex; align-items: center; gap: 5px; margin-bottom: 8px; padding: 2px 10px; border-radius: 99px; font-size: 11px; border: 1px solid rgba(255,255,255,.25); }
+        .body h3 { margin: 16px 0 6px; font-size: 14px; font-weight: 600; }
+        .body p { margin: 6px 0; font-size: 14px; line-height: 1.75; color: rgb(var(--soft-rgb)); overflow-wrap: anywhere; }
+        .body ul { margin: 6px 0; padding-left: 20px; }
+        .body li { font-size: 14px; line-height: 1.75; color: rgb(var(--soft-rgb)); margin: 3px 0; overflow-wrap: anywhere; }
+        .tools { position: absolute; top: 16px; right: 18px; display: flex; gap: 6px; }
+        .btn { display: inline-flex; align-items: center; gap: 7px; padding: 8px 16px; cursor: pointer; color: var(--accent); font-size: 12px; font-weight: 600; }
+        .btn.small { padding: 5px 12px; font-size: 11px; }
+        .btn:disabled { opacity: .4; cursor: default; }
+        .field { width: 100%; padding: 11px 14px; margin-bottom: 10px; color: #fff; font-size: 14px; }
+        textarea.field { min-height: 160px; resize: vertical; line-height: 1.6; }
+        .hint { font-size: 12px; opacity: .55; margin: 0 0 10px; }
+        .row { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+        label.chk { font-size: 13px; display: inline-flex; gap: 8px; align-items: center; cursor: pointer; }
+        .empty { padding: 50px 10px; text-align: center; font-size: 13px; opacity: .55; }
+        .err { margin-top: 8px; color: #f87171; font-size: 13px; }
+        [hidden] { display: none !important; }
+    </style>
+    <link href="/shine.css" rel="stylesheet">
+    <link href="/glass.css" rel="stylesheet">
+</head>
+<body>
+    <a class="home" href="/"><i class="fa-solid fa-arrow-left"></i> Home</a>
+    <main class="wrap">
+        <h1>Posts</h1>
+        <p class="sub">News and write-ups from the standy.best team.</p>
+
+        <div class="card glass-panel" id="composer" style="padding:20px 22px;margin-bottom:22px;border-radius:22px" hidden>
+            <b id="compTitle" style="font-size:14px">Write a post</b>
+            <p class="hint" style="margin-top:4px">Plain text. Start a line with <b>#</b> for a heading and <b>-</b> for a bullet.</p>
+            <input class="field" id="fTitle" maxlength="120" placeholder="Title">
+            <textarea class="field" id="fBody" maxlength="8000" placeholder="What do you want to say?"></textarea>
+            <div class="row">
+                <label class="chk"><input type="checkbox" id="fPin"> Pin to the top</label>
+                <div style="display:flex;gap:8px">
+                    <button class="btn" id="cancelBtn" type="button" hidden>Cancel</button>
+                    <button class="btn" id="postBtn" type="button">Publish</button>
+                </div>
+            </div>
+            <div class="err" id="err" hidden></div>
+        </div>
+
+        <div id="list"><div class="empty">Loading...</div></div>
+        <div style="text-align:center"><button class="btn" id="moreBtn" type="button" hidden>Load older posts</button></div>
+    </main>
+<script>
+(function () {
+    var $ = function (id) { return document.getElementById(id); };
+    var posts = [], more = false, canWrite = false, editing = 0;
+    function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; }
+    async function api(path, opts) {
+        opts = opts || {};
+        var r = await fetch(path, Object.assign({ credentials: 'same-origin', headers: opts.body ? { 'Content-Type': 'application/json' } : {} }, opts));
+        var d = await r.json().catch(function () { return {}; });
+        if (!r.ok) throw Object.assign(new Error(d.error || 'Request failed'), { status: r.status });
+        return d;
+    }
+    function renderBody(text, box) {          // "# heading", "- bullet", blank line = new paragraph. Only textContent, so no HTML can run.
+        var ul = null;
+        text.split('\n').forEach(function (line) {
+            var t = line.trim();
+            if (!t) { ul = null; return; }
+            if (/^#+\s*/.test(t)) { ul = null; box.appendChild(el('h3', '', t.replace(/^#+\s*/, ''))); return; }
+            if (/^[-*•]\s+/.test(t)) { if (!ul) { ul = el('ul'); box.appendChild(ul); } ul.appendChild(el('li', '', t.replace(/^[-*•]\s+/, ''))); return; }
+            ul = null; box.appendChild(el('p', '', t));
+        });
+    }
+    function showErr(m) { var e = $('err'); e.textContent = m || ''; e.hidden = !m; }
+    function render() {
+        var box = $('list'); box.textContent = '';
+        if (!posts.length) { box.appendChild(el('div', 'empty', 'No posts yet.')); }
+        posts.forEach(function (p) {
+            var c = el('article', 'post-card glass-panel');
+            if (p.pinned) { var pin = el('div', 'pin'); pin.appendChild(el('i', 'fa-solid fa-thumbtack')); pin.appendChild(document.createTextNode(' Pinned')); c.appendChild(pin); }
+            c.appendChild(el('h2', '', p.title));
+            c.appendChild(el('div', 'meta', 'by ' + p.author + ' · ' + new Date(p.date).toLocaleDateString([], { year: 'numeric', month: 'short', day: 'numeric' }) + (p.edited ? ' · edited' : '')));
+            var b = el('div', 'body'); renderBody(p.body, b); c.appendChild(b);
+            if (p.canEdit) {
+                var t = el('div', 'tools');
+                var e = el('button', 'btn small glow-box-sm', 'Edit'); e.type = 'button'; e.onclick = function () { startEdit(p); };
+                var d = el('button', 'btn small glow-box-sm', 'Delete'); d.type = 'button'; d.onclick = function () { remove(p); };
+                t.appendChild(e); t.appendChild(d); c.appendChild(t);
+            }
+            box.appendChild(c);
+        });
+        $('moreBtn').hidden = !more;
+    }
+    async function load(append) {
+        var q = append && posts.length ? '?before=' + posts[posts.length - 1].id : '';
+        try {
+            var d = await api('/api/news' + q);
+            posts = append ? posts.concat(d.posts) : d.posts; more = d.more; canWrite = d.canWrite;
+            $('composer').hidden = !canWrite; render();
+        } catch (e) { $('list').textContent = ''; $('list').appendChild(el('div', 'empty', e.message)); }
+    }
+    function startEdit(p) {
+        editing = p.id; $('fTitle').value = p.title; $('fBody').value = p.body; $('fPin').checked = p.pinned;
+        $('compTitle').textContent = 'Edit post'; $('postBtn').textContent = 'Save changes'; $('cancelBtn').hidden = false;
+        $('composer').scrollIntoView({ behavior: 'smooth', block: 'center' }); showErr('');
+    }
+    function resetForm() { editing = 0; $('fTitle').value = ''; $('fBody').value = ''; $('fPin').checked = false; $('compTitle').textContent = 'Write a post'; $('postBtn').textContent = 'Publish'; $('cancelBtn').hidden = true; showErr(''); }
+    $('cancelBtn').onclick = resetForm;
+    $('postBtn').onclick = async function () {
+        showErr(''); $('postBtn').disabled = true;
+        var body = { title: $('fTitle').value, body: $('fBody').value, pinned: $('fPin').checked };
+        try {
+            if (editing) await api('/api/news/' + editing, { method: 'PUT', body: JSON.stringify(body) });
+            else await api('/api/news', { method: 'POST', body: JSON.stringify(body) });
+            resetForm(); await load(false);
+        } catch (e) { showErr(e.message); }
+        $('postBtn').disabled = false;
+    };
+    async function remove(p) {
+        if (!confirm('Delete "' + p.title + '"?')) return;
+        try { await api('/api/news/' + p.id, { method: 'DELETE' }); await load(false); } catch (e) { alert(e.message); }
+    }
+    $('moreBtn').onclick = function () { load(true); };
+    load(false);
+})();
+</script>
+</body>
+</html>
