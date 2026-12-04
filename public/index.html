@@ -10,6 +10,8 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link href="/shine.css" rel="stylesheet">
+    <link href="/glass.css" rel="stylesheet">
+    <script src="/tilt.js" defer></script>
     <script>
         tailwind.config = {
             theme: {
@@ -155,7 +157,7 @@
             <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap gap-2 justify-between items-center">
                 <div class="flex items-center gap-3">
                     <img src="/logo.png" alt="standy.best" class="h-9 w-auto max-w-[3.5rem] object-contain" onerror="this.outerHTML='<div class=\'w-8 h-8 rounded-full bg-white text-black font-black flex items-center justify-center font-mono\'>S</div>'">
-                    <span class="font-black tracking-wider text-xl chrome-gradient font-mono">standy.best</span>
+                    <span class="font-black text-xl chrome-gradient brand">standy.best</span>
                     <button id="publishBtn" onclick="openPublishModal()" title="Ask the staff team to publish your mod" class="ml-2 relative px-4 py-1.5 rounded-lg border border-white/30 bg-black hover:bg-white hover:text-black transition-all duration-300 font-mono text-xs uppercase tracking-wider font-bold glow-box-sm flex items-center gap-2">
                         <i class="fa-solid fa-paper-plane text-xs"></i> Publish my mod
                         <span id="pubMineBadge" class="hidden absolute -top-2 -right-2 min-w-[1.25rem] h-5 px-1 rounded-full bg-white text-black text-[10px] font-black flex items-center justify-center shadow-[0_0_10px_rgba(var(--accent-rgb)/0.9)]"></span>
@@ -218,9 +220,14 @@
                         <i class="fa-solid fa-volume-high text-xs"></i> Sounds
                     </a>
 
-                    <a href="/devlogs/" class="px-4 py-1.5 rounded-lg border border-white/30 bg-black hover:bg-white hover:text-black transition-all duration-300 font-mono text-xs uppercase tracking-wider font-bold glow-box-sm flex items-center gap-2" title="Updates and notes from the team">
-                        <i class="fa-solid fa-file-lines text-xs"></i> Devlogs
+                    <a href="/posts/" class="px-4 py-1.5 rounded-lg border border-white/30 bg-black hover:bg-white hover:text-black transition-all duration-300 font-mono text-xs font-bold glow-box-sm flex items-center gap-2" title="News and write-ups from the team">
+                        <i class="fa-regular fa-newspaper text-xs"></i> Posts
                     </a>
+
+                    <button id="newBtn" onclick="openWhatsNew()" class="relative px-4 py-1.5 rounded-lg border border-white/30 bg-black hover:bg-white hover:text-black transition-all duration-300 font-mono text-xs font-bold glow-box-sm flex items-center gap-2" title="Latest updates from the devlog">
+                        <i class="fa-solid fa-wand-magic-sparkles text-xs"></i> What's new
+                        <span id="newDot" class="hidden absolute -top-1 -right-1 w-3 h-3 rounded-full bg-white shadow-[0_0_10px_rgba(var(--accent-rgb)/0.9)]"></span>
+                    </button>
 
 <a href="/rules/" class="px-4 py-1.5 rounded-lg border border-white/30 bg-black hover:bg-white hover:text-black transition-all duration-300 font-mono text-xs uppercase tracking-wider font-bold glow-box-sm flex items-center gap-2" title="Rules &amp; terms of service">
                         <i class="fa-solid fa-scale-balanced text-xs"></i> Rules
@@ -248,31 +255,31 @@
             <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(var(--accent-rgb)/0.12)_0,transparent_70%)] pointer-events-none"></div>
             
             <div class="max-w-5xl mx-auto px-4 text-center relative z-10">
-                <div class="inline-block px-4 py-1 mb-4 border border-white/30 rounded-full bg-white/5 backdrop-blur-md text-xs font-mono tracking-widest uppercase text-soft/80 glow-box-sm">
-                    /// discord.gg/yfA43ADx ///
-                </div>
+                <a href="https://discord.gg/yfA43ADx" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-1.5 mb-5 rounded-full text-xs text-soft/80 glow-box-sm">
+                    <i class="fa-brands fa-discord"></i> Join the Discord
+                </a>
                 
-                <h1 class="text-5xl md:text-8xl font-black tracking-tighter mb-4 chrome-gradient animate-pulse-glow">
+                <h1 data-tilt="9" class="text-5xl md:text-8xl font-black tracking-tighter mb-4 chrome-gradient" style="display:inline-block">
                     standy.best
                 </h1>
                 
-                <p class="max-w-2xl mx-auto text-soft/60 text-sm md:text-base font-mono mb-8 tracking-wide">
-                    BEST GAME INFO PULLS, BACKEND LEAKS, APKS, AND GENERAL MODS WEBSITE
+                <p class="max-w-2xl mx-auto text-soft/60 text-sm md:text-base mb-8">
+                    Game info pulls, backend leaks, APKs and general mods.
                 </p>
 
                 <!-- Stats Strip -->
-                <div class="grid grid-cols-3 max-w-lg mx-auto gap-4 p-3 rounded-xl border border-white/10 bg-black/60 glass-panel">
+                <div data-tilt="7" class="grid grid-cols-3 max-w-lg mx-auto gap-4 p-4 rounded-2xl glass-panel">
                     <div class="text-center">
                         <div id="statTotal" class="text-2xl font-bold font-mono text-white">0</div>
-                        <div class="text-[10px] uppercase font-mono text-soft/50">Total Mods</div>
+                        <div class="text-[11px] text-soft/50">Total mods</div>
                     </div>
                     <div class="text-center border-x border-white/10">
-                        <div id="statWorking" class="text-2xl font-bold font-mono text-white glow-text">0</div>
-                        <div class="text-[10px] uppercase font-mono text-soft/50">Working</div>
+                        <div id="statWorking" class="text-2xl font-bold font-mono text-white">0</div>
+                        <div class="text-[11px] text-soft/50">Working</div>
                     </div>
                     <div class="text-center">
-                        <div class="text-2xl font-bold font-mono text-white">v2</div>
-                        <div class="text-[10px] uppercase font-mono text-soft/50">Version</div>
+                        <div id="statDownloads" class="text-2xl font-bold font-mono text-white">0</div>
+                        <div class="text-[11px] text-soft/50">Downloads</div>
                     </div>
                 </div>
             </div>
@@ -286,18 +293,18 @@
             <div class="flex flex-col sm:flex-row justify-between items-center gap-4 mb-8 p-4 rounded-xl border border-white/15 bg-black/80 glass-panel">
                 <div class="relative w-full sm:w-80">
                     <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-soft/50 text-xs"></i>
-                    <input type="text" id="searchInput" oninput="renderPosts()" placeholder="SEARCH MODS OR AUTHORS..." 
+                    <input type="text" id="searchInput" oninput="renderPosts()" placeholder="Search mods or authors" 
                         class="w-full pl-9 pr-4 py-2 bg-black/60 border border-white/20 rounded-lg text-xs font-mono text-white focus:outline-none focus:border-white focus:ring-1 focus:ring-white transition">
                 </div>
 
                 <div class="flex items-center gap-2 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
-                    <span class="text-xs font-mono text-soft/50 uppercase mr-1">Status:</span>
-                    <button onclick="setFilter('ALL')" id="filterAll" class="px-3 py-1.5 rounded-lg border border-white bg-white text-black text-xs font-mono font-bold transition">ALL</button>
-                    <button onclick="setFilter('Tested & Working')" id="filterWorking" class="px-3 py-1.5 rounded-lg border border-white/20 bg-black hover:border-white text-xs font-mono text-soft/80 transition">WORKING</button>
-                    <button onclick="setFilter('Not Tested')" id="filterNotTested" class="px-3 py-1.5 rounded-lg border border-white/20 bg-black hover:border-white text-xs font-mono text-soft/80 transition">UNTESTED</button>
-                    <button onclick="setFilter('Not Working')" id="filterNotWorking" class="px-3 py-1.5 rounded-lg border border-white/20 bg-black hover:border-white text-xs font-mono text-soft/80 transition">BROKEN</button>
-                    <button onclick="setFilter('Soon')" id="filterSoon" class="px-3 py-1.5 rounded-lg border border-white/20 bg-black hover:border-white text-xs font-mono text-soft/80 transition">SOON</button>
-                    <button onclick="setFilter('Patched')" id="filterPatched" class="px-3 py-1.5 rounded-lg border border-white/20 bg-black hover:border-white text-xs font-mono text-soft/80 transition">PATCHED</button>
+                    <span class="text-xs font-mono text-soft/50 mr-1">Status</span>
+                    <button onclick="setFilter('ALL')" id="filterAll" class="px-3 py-1.5 rounded-lg border border-white bg-white text-black text-xs font-mono font-bold transition">All</button>
+                    <button onclick="setFilter('Tested & Working')" id="filterWorking" class="px-3 py-1.5 rounded-lg border border-white/20 bg-black hover:border-white text-xs font-mono text-soft/80 transition">Working</button>
+                    <button onclick="setFilter('Not Tested')" id="filterNotTested" class="px-3 py-1.5 rounded-lg border border-white/20 bg-black hover:border-white text-xs font-mono text-soft/80 transition">Untested</button>
+                    <button onclick="setFilter('Not Working')" id="filterNotWorking" class="px-3 py-1.5 rounded-lg border border-white/20 bg-black hover:border-white text-xs font-mono text-soft/80 transition">Broken</button>
+                    <button onclick="setFilter('Soon')" id="filterSoon" class="px-3 py-1.5 rounded-lg border border-white/20 bg-black hover:border-white text-xs font-mono text-soft/80 transition">Soon</button>
+                    <button onclick="setFilter('Patched')" id="filterPatched" class="px-3 py-1.5 rounded-lg border border-white/20 bg-black hover:border-white text-xs font-mono text-soft/80 transition">Patched</button>
                 </div>
             </div>
 
@@ -335,13 +342,14 @@
             </div>
         </main>
 
-        <footer class="w-full border-t border-white/15 py-8 bg-black/70 mt-auto">
-            <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs font-mono text-soft/50">
-                <div>&copy; 2026 STANDY.BEST. ALL RIGHTS RESERVED.</div>
+        <footer class="w-full border-t border-white/15 py-8 mt-auto">
+            <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-soft/50">
+                <div>&copy; 2026 standy.best</div>
                 <div class="flex gap-6">
-                    <span class="hover:text-white cursor-pointer transition">PRIVACY</span>
-                    <span class="hover:text-white cursor-pointer transition">TERMS</span>
-                    <span class="hover:text-white cursor-pointer transition">API</span>
+                    <a href="/rules/" class="hover:text-white transition">Rules &amp; terms</a>
+                    <a href="/posts/" class="hover:text-white transition">Posts</a>
+                    <a href="/devlogs/" class="hover:text-white transition">Devlog</a>
+                    <a href="https://discord.gg/yfA43ADx" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">Discord</a>
                 </div>
             </div>
         </footer>
@@ -643,6 +651,20 @@
                     <button class="px-4 py-1.5 rounded-lg border border-white/40 text-xs uppercase hover:bg-white hover:text-black transition">Add</button>
                 </form>
                 <div id="rqMineError" class="hidden px-5 pb-3 text-xs text-red-400"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="newModal" class="fixed inset-0 bg-black/90 z-50 hidden flex items-center justify-center p-4 overflow-y-auto" onclick="if(event.target===this)closeWhatsNew()">
+        <div class="max-w-xl w-full glass-panel rounded-2xl relative my-8 overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-white/10">
+                <div class="font-semibold text-white flex items-center gap-2"><i class="fa-solid fa-wand-magic-sparkles text-xs"></i> What's new</div>
+                <button onclick="closeWhatsNew()" class="text-soft/60 hover:text-white" title="Close"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div id="newList" class="max-h-[60vh] overflow-y-auto divide-y divide-white/10 text-sm"><div class="px-5 py-8 text-center text-xs text-soft/50">Loading...</div></div>
+            <div class="px-5 py-3 border-t border-white/10 flex justify-between items-center text-xs">
+                <span class="text-soft/50">Latest from the devlog</span>
+                <a href="/devlogs/" class="text-white hover:underline">Open the full devlog <i class="fa-solid fa-arrow-right text-[10px]"></i></a>
             </div>
         </div>
     </div>
@@ -1429,6 +1451,7 @@
                 noPostsMsg.classList.add('hidden');
                 document.getElementById('statTotal').innerText = '--';
                 document.getElementById('statWorking').innerText = '--';
+                document.getElementById('statDownloads').innerText = '--';
                 container.innerHTML = Array.from({ length: 6 }, () => `
                     <div class="glass-panel rounded-2xl border border-white/15 p-6 h-56 flex flex-col gap-3">
                         <div class="w-24 h-5 rounded-full bg-white/60"></div>
@@ -1446,6 +1469,7 @@
 
             document.getElementById('statTotal').innerText = posts.length;
             document.getElementById('statWorking').innerText = posts.filter(p => p.status === 'Tested & Working').length;
+            document.getElementById('statDownloads').innerText = posts.reduce((a, p) => a + (Number(p.downloads) || 0), 0).toLocaleString();
 
             if (!filtered.length) {
                 container.innerHTML = '';
@@ -1467,12 +1491,12 @@
                             <div>${getStatusBadgeHtml(post.status)}</div>
                             <span class="text-[10px] font-mono text-soft/50">${esc(post.date)}</span>
                         </div>
-                        <h2 class="text-xl font-bold font-mono tracking-wide text-white mb-2 group-hover:text-soft transition"><a href="/mod/${post.id}">${esc(post.title)}</a></h2>
+                        <h2 class="text-xl font-semibold text-white mb-2 group-hover:text-soft transition"><a href="/mod/${post.id}">${esc(post.title)}</a></h2>
                         <p class="text-soft/60 text-xs font-mono leading-relaxed mb-6 line-clamp-3">${esc(post.desc)}</p>
                     </div>
                     <div>
                         <div class="pt-4 border-t border-white/10 flex justify-between items-center text-xs font-mono mb-4">
-                            <span class="text-soft/50">AUTHOR: <strong class="text-white">${esc(post.author)}</strong></span>
+                            <span class="text-soft/50">by <strong class="text-white">${esc(post.author)}</strong></span>
                             <span class="text-soft/50" title="Downloads"><i class="fa-solid fa-download text-[10px]"></i> <strong class="text-white">${Number(post.downloads || 0).toLocaleString()}</strong></span>
                         </div>
                         <div class="flex items-center gap-2">
@@ -1673,6 +1697,34 @@
 
         document.addEventListener('input', (e) => { if (e.target && e.target.id === 'rqMessage') $('rqCount').textContent = e.target.value.length; });
 
+
+
+        /* ---------- What's new (latest devlogs) ---------- */
+        const SEEN_KEY = 'standy_seen_devlog';
+        const seenGet = () => { try { return Number(localStorage.getItem(SEEN_KEY)) || 0; } catch (e) { return 0; } };
+        let newLogs = null;
+        async function loadNew() {
+            try { newLogs = (await api('/api/devlogs')).logs.slice(0, 8); } catch (e) { newLogs = []; }
+            const top = newLogs.length ? newLogs[0].id : 0;
+            $('newDot').classList.toggle('hidden', !top || top <= seenGet());
+        }
+        async function openWhatsNew() {
+            $('newModal').classList.remove('hidden');
+            if (newLogs === null) await loadNew();
+            const box = $('newList'), seen = seenGet();
+            box.innerHTML = newLogs.length ? newLogs.map((l) => `
+                <article class="px-5 py-4">
+                    <div class="flex items-center justify-between gap-3 mb-1">
+                        <h3 class="font-semibold text-white">${esc(l.title)}${l.id > seen ? ' <span class="ml-1 text-[10px] px-2 py-0.5 rounded-full bg-white text-black align-middle">New</span>' : ''}</h3>
+                        <span class="text-[11px] text-soft/50 whitespace-nowrap">${esc(new Date(l.date).toLocaleDateString())}</span>
+                    </div>
+                    <p class="text-xs text-soft/70 leading-relaxed whitespace-pre-wrap">${esc(l.body.length > 420 ? l.body.slice(0, 420).trimEnd() + '...' : l.body)}</p>
+                </article>`).join('') : '<div class="px-5 py-8 text-center text-xs text-soft/50">Nothing posted yet.</div>';
+            if (newLogs.length) { try { localStorage.setItem(SEEN_KEY, String(newLogs[0].id)); } catch (e) {} $('newDot').classList.add('hidden'); }
+        }
+        function closeWhatsNew() { $('newModal').classList.add('hidden'); }
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeWhatsNew(); });
+        setTimeout(loadNew, 1200);
 
         /* ---------- "Publish my mod" ---------- */
         const PB_KEY = 'shek_publish';
