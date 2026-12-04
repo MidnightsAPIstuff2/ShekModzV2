@@ -33,6 +33,7 @@ const PERMISSIONS = [
   { key: 'staffchat', label: 'Staff chat (terminal chat for the team)' },
   { key: 'publish', label: 'Publishing requests (read, accept, decline, reply)' },
   { key: 'rules', label: 'Edit the rules / TOS page (the owner approves changes)' },
+  { key: 'posts', label: 'Write posts on the Posts page' },
 ];
 const PERM_KEYS = PERMISSIONS.map((p) => p.key);
 const ROLES = {
@@ -189,6 +190,52 @@ function getDb() {
         created_at INTEGER NOT NULL,
         updated_at INTEGER NOT NULL
       )`);
+
+      await client.execute(`CREATE TABLE IF NOT EXISTS news_posts (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT NOT NULL,
+        body TEXT NOT NULL,
+        author TEXT NOT NULL,
+        user_id INTEGER NOT NULL DEFAULT 0,
+        pinned INTEGER NOT NULL DEFAULT 0,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+      )`);
+      await client.execute(`CREATE TABLE IF NOT EXISTS login_fails (
+        ip_hash TEXT NOT NULL,
+        at INTEGER NOT NULL
+      )`);
+      await client.execute('CREATE INDEX IF NOT EXISTS login_fails_ip ON login_fails (ip_hash, at)');
+      // one-time devlog entry describing this update (the team can edit or delete it like any other devlog)
+      try {
+        const seeded = (await client.execute({ sql: 'SELECT 1 FROM settings WHERE key = ?', args: ['seed_devlog_v3'] })).rows.length;
+        if (!seeded) {
+          const t = Date.now();
+          await client.execute({ sql: 'INSERT INTO devlogs (title, body, author, user_id, created_at, updated_at) VALUES (?,?,?,?,?,?)', args: [
+            'v3: new look, Posts, and security fixes',
+            [
+              'The site got a big update.',
+              '',
+              'Look and feel',
+              '- Panels, menus and buttons now use a frosted "liquid glass" style. Same colors and themes as before.',
+              '- Mod cards, the stats panel and profiles tilt toward your mouse. It switches off on phones and if your device asks for reduced motion.',
+              '- Cleaner wording: fewer capital letters and symbols, normal sentences.',
+              '',
+              'New',
+              '- Posts page: news and write-ups from the team. Admins write them, everyone can read them.',
+              '- What\'s new button: the latest devlogs in one place, with a dot when there is something you have not read.',
+              '- Rules page, profiles, "Publish my mod" requests and download counts are all live.',
+              '',
+              'Security',
+              '- Login attempts are now limited across the whole site, so guessing passwords gets blocked even if the server restarts.',
+              '- Every action that changes data now checks it came from this site.',
+              '- New protections against other sites framing standy.best and against content-type tricks.',
+              '- Very weak passwords (like "password" or your username) are refused when you sign up.',
+            ].join('\n'),
+            'standy.best', 0, t, t] });
+          await client.execute({ sql: 'INSERT INTO settings (key, value) VALUES (?, ?)', args: ['seed_devlog_v3', '1'] });
+        }
+      } catch (e) { /* the seed is optional */ }
       await client.execute(`CREATE TABLE IF NOT EXISTS sounds (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL,
@@ -436,6 +483,22 @@ const rateLimited = (ip) => {
   return rec.length >= 8;
 };
 const recordFailure = (ip) => attempts.get(ip).push(Date.now());
+
+/* Login throttle that survives restarts and is shared by every server instance (the in-memory one below only
+   covers a single warm instance, which a determined guesser could simply outrun). */
+const LOGIN_WINDOW_MS = 15 * 60 * 1000, LOGIN_MAX_FAILS = 10;
+async function loginLocked(db, req) {
+  const h = ipHash(req); if (!h) return false;
+  const n = Number((await db.execute({ sql: 'SELECT COUNT(*) AS n FROM login_fails WHERE ip_hash = ? AND at > ?', args: [h, Date.now() - LOGIN_WINDOW_MS] })).rows[0].n);
+  return n >= LOGIN_MAX_FAILS;
+}
+async function loginFailed(db, req) {
+  const h = ipHash(req); if (!h) return;
+  await db.execute({ sql: 'INSERT INTO login_fails (ip_hash, at) VALUES (?, ?)', args: [h, Date.now()] });
+  if (Math.random() < 0.05) await db.execute({ sql: 'DELETE FROM login_fails WHERE at < ?', args: [Date.now() - 24 * 60 * 60 * 1000] });
+}
+const COMMON_PASSWORDS = new Set(['password', 'password1', 'password123', '12345678', '123456789', '1234567890', 'qwertyui', 'qwerty123', 'iloveyou', 'letmein1', 'admin123', 'welcome1', 'abc12345', '11111111', '00000000', 'standybest', 'standy.best']);
+const weakPassword = (pw, username) => COMMON_PASSWORDS.has(pw.toLowerCase()) || pw.toLowerCase() === String(username || '').toLowerCase() || /^(.)\1+$/.test(pw);
 const reqRate = new Map();    // per connection: new requests (6/hour) and lookups/replies (60/10 min)
 function reqLimited(ip, kind) {
   const win = kind === 'new' ? 60 * 60 * 1000 : 10 * 60 * 1000, max = kind === 'new' ? 6 : 60;
@@ -551,8 +614,16 @@ const signupLimited = (ip) => {
 };
 
 /* ---------- Helpers ---------- */
+function secHeaders(res) {      // sent on every API response (vercel.json adds the same for the static pages)
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+}
 function send(res, code, body, headers = {}) {
   res.statusCode = code;
+  secHeaders(res);
   res.setHeader('Content-Type', 'application/json');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Cache-Control', 'no-store');
@@ -561,6 +632,7 @@ function send(res, code, body, headers = {}) {
 }
 function sendHtml(res, code, html) {
   res.statusCode = code;
+  res.setHeader('Referrer-Policy', 'no-referrer');
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Cache-Control', 'no-cache');
@@ -692,7 +764,9 @@ async function handleApi(req, res) {
   if (Array.isArray(route)) route = route.join('/');
   const pathname = (route !== null && route !== undefined ? '/api/' + route : url.pathname).replace(/\/+$/, '');
   const method = req.method;
-  const ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket?.remoteAddress || 'unknown';
+  const ip = clientIp(req) || 'unknown';   // Vercel's own header first; a visitor can't forge it
+  // Every request that changes something must come from this site (browsers always send Origin on these).
+  if (method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS' && badOrigin(req)) return send(res, 403, { error: 'Bad origin.' });
   const secure = process.env.VERCEL || process.env.NODE_ENV === 'production' ? '; Secure' : '';
   const sessionCookie = (token) => `shek_session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${SESSION_TTL_S}${secure}`;
 
@@ -706,6 +780,7 @@ async function handleApi(req, res) {
     const password = typeof body.password === 'string' ? body.password : '';
     if (!USERNAME_RE.test(username)) return send(res, 400, { error: 'Username must be 3-20 characters: letters, numbers and underscores only.' });
     if (password.length < 8 || password.length > 128) return send(res, 400, { error: 'Password must be 8-128 characters.' });
+    if (weakPassword(password, username)) return send(res, 400, { error: 'That password is too easy to guess. Pick something harder.' });
     const ipb = await ipBanFor(req);
     if (ipb) return send(res, 403, { error: banMessage(ipb), banned: ipb });
     signups.get(ip).push(Date.now());
@@ -725,7 +800,7 @@ async function handleApi(req, res) {
   }
 
   if (pathname === '/api/login' && method === 'POST') {
-    if (rateLimited(ip)) return send(res, 429, { error: 'Too many attempts. Try again later.' });
+    if (rateLimited(ip) || await loginLocked(await getDb(), req)) return send(res, 429, { error: 'Too many attempts. Try again later.' });
     let body; try { body = await readJson(req); } catch { return send(res, 400, { error: 'Bad request.' }); }
 
     if (typeof body.username === 'string' && body.username.trim() !== '') {
@@ -740,7 +815,7 @@ async function handleApi(req, res) {
         if (u) ok = await checkPw(password, u.password_hash);
         else await scrypt(password, DUMMY_SALT, 64); // same work either way, so timing doesn't reveal which usernames exist
       }
-      if (!ok) { recordFailure(ip); return send(res, 401, { error: 'Invalid username or password.' }); }
+      if (!ok) { recordFailure(ip); await loginFailed(db, req).catch(() => {}); return send(res, 401, { error: 'Invalid username or password.' }); }
       const auth = authForUser(u);
       if (auth.banned) return send(res, 403, { error: banMessage(auth.banned), banned: auth.banned });
       await recordIp(Number(u.id), req).catch(() => {});
@@ -749,7 +824,7 @@ async function handleApi(req, res) {
 
     // owner login (ADMIN_PASSWORD)
     if (!process.env.ADMIN_PASSWORD) return send(res, 500, { error: 'Server is missing the ADMIN_PASSWORD environment variable.' });
-    if (!ownerPasswordOk(body.password)) { recordFailure(ip); return send(res, 401, { error: 'Invalid passcode.' }); }
+    if (!ownerPasswordOk(body.password)) { recordFailure(ip); await loginFailed(await getDb(), req).catch(() => {}); return send(res, 401, { error: 'Invalid passcode.' }); }
     return send(res, 200, sessionPayload({ owner: true, perms: new Set(PERM_KEYS) }), { 'Set-Cookie': sessionCookie(makeToken()) });
   }
 
@@ -1140,6 +1215,42 @@ async function handleApi(req, res) {
         if (!res.write(piece)) await new Promise((r) => res.once('drain', r));
       }
       return res.end();
+    }
+  }
+
+
+  /* ----- Posts page (news/write-ups): everyone reads; the owner and accounts with the "posts" permission write ----- */
+  const nm = pathname.match(/^\/api\/news\/(\d+)$/);
+  if (pathname === '/api/news' || nm) {
+    const db = await getDb();
+    const auth = await getAuth(req);
+    const canWrite = !!auth && auth.perms.has('posts') && !auth.banned;
+    const out = (r) => ({ id: Number(r.id), title: r.title, body: r.body, author: r.author, pinned: !!Number(r.pinned), date: Number(r.created_at), edited: Number(r.updated_at) > Number(r.created_at), canEdit: canWrite });
+    const clean = (v, max) => (typeof v === 'string' ? v.replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').trim().slice(0, max) : '');
+    if (pathname === '/api/news' && method === 'GET') {
+      const before = Number(url.searchParams.get('before')) || 0;
+      const r = await db.execute({ sql: 'SELECT * FROM news_posts' + (before ? ' WHERE id < ?' : '') + ' ORDER BY ' + (before ? '' : 'pinned DESC, ') + 'id DESC LIMIT 21', args: before ? [before] : [] });
+      return send(res, 200, { posts: r.rows.slice(0, 20).map(out), more: r.rows.length > 20, canWrite });
+    }
+    if (!requirePerm(res, auth, 'posts')) return;
+    if (pathname === '/api/news' && method === 'POST') {
+      let body; try { body = await readJson(req, 40_000); } catch { return send(res, 400, { error: 'Bad request.' }); }
+      const title = clean(body.title, 120), text = clean(body.body, 8000);
+      if (!title || !text) return send(res, 400, { error: 'A title and some text are required.' });
+      const author = auth.owner ? (clean(body.author, 40) || 'Owner') : auth.user.username;
+      const now = Date.now();
+      const ins = await db.execute({ sql: 'INSERT INTO news_posts (title, body, author, user_id, pinned, created_at, updated_at) VALUES (?,?,?,?,?,?,?)', args: [title, text, author, auth.owner ? 0 : Number(auth.user.id), body.pinned ? 1 : 0, now, now] });
+      return send(res, 201, out((await db.execute({ sql: 'SELECT * FROM news_posts WHERE id = ?', args: [Number(ins.lastInsertRowid)] })).rows[0]));
+    }
+    if (nm && (method === 'PUT' || method === 'DELETE')) {
+      const row = (await db.execute({ sql: 'SELECT * FROM news_posts WHERE id = ?', args: [Number(nm[1])] })).rows[0];
+      if (!row) return send(res, 404, { error: 'Not found.' });
+      if (method === 'DELETE') { await db.execute({ sql: 'DELETE FROM news_posts WHERE id = ?', args: [Number(nm[1])] }); return send(res, 200, { ok: true }); }
+      let body; try { body = await readJson(req, 40_000); } catch { return send(res, 400, { error: 'Bad request.' }); }
+      const title = clean(body.title, 120), text = clean(body.body, 8000);
+      if (!title || !text) return send(res, 400, { error: 'A title and some text are required.' });
+      await db.execute({ sql: 'UPDATE news_posts SET title=?, body=?, pinned=?, updated_at=? WHERE id=?', args: [title, text, body.pinned ? 1 : 0, Date.now(), Number(nm[1])] });
+      return send(res, 200, out((await db.execute({ sql: 'SELECT * FROM news_posts WHERE id = ?', args: [Number(nm[1])] })).rows[0]));
     }
   }
 
