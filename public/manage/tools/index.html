@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff tools | standy.best</title>
+    <style>:root{--accent:#e4e4e7;--accent-rgb:228 228 231;--accent-mid:#a1a1aa;--accent-dark:#52525b;--soft-rgb:212 212 216;--bg:#050506;--bg2:#0a0a0b}</style>
+    <script src="/maint.js"></script>
+    <script src="/theme.js"></script>
+    <script src="/announce.js"></script>
+    <script src="/fx.js" defer></script>
+    <script src="/tilt.js" defer></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+        * { box-sizing: border-box; }
+        html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--accent); font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace; }
+        .home { z-index: 40; position: fixed; top: 16px; left: 16px; display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border: 1px solid rgba(var(--accent-rgb)/0.4); border-radius: 10px; background: #000; color: var(--accent); text-decoration: none; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; transition: all .25s; }
+        .home:hover { background: var(--accent); color: #000; }
+        .wrap { position: relative; z-index: 10; width: 100%; max-width: 820px; margin: 0 auto; padding: 84px 16px 60px; }
+        .card { padding: 24px 26px; border: 1px solid rgba(var(--accent-rgb)/0.3); border-radius: 16px; background: rgba(10,10,12,.88); box-shadow: 0 0 22px rgba(var(--accent-rgb)/0.14); margin-bottom: 16px; }
+        .doc h1 { margin: 0 0 6px; font-size: clamp(22px, 5vw, 32px); text-align: center; text-shadow: 0 0 12px rgba(var(--accent-rgb)/0.6); }
+        .doc h2 { margin: 26px 0 8px; font-size: 14px; text-transform: uppercase; letter-spacing: .1em; }
+        .doc h3 { margin: 16px 0 4px; font-size: 13px; }
+        .doc p, .doc li { font-size: 13px; line-height: 1.75; color: rgb(var(--soft-rgb)); overflow-wrap: anywhere; }
+        .doc p { margin: 6px 0; } .doc ul { margin: 6px 0; padding-left: 20px; } .doc li { margin: 3px 0; }
+        .doc a { color: var(--accent); }
+        .doc code, pre { font-family: inherit; background: #000; border: 1px solid rgba(var(--accent-rgb)/0.2); border-radius: 6px; padding: 1px 6px; font-size: 12px; }
+        pre { display: block; padding: 12px; overflow-x: auto; line-height: 1.6; white-space: pre; margin: 8px 0; }
+        .meta { text-align: center; font-size: 11px; opacity: .55; margin: 0 0 18px; }
+        .notice { padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(var(--accent-rgb)/0.35); background: rgba(255,255,255,.04); font-size: 13px; line-height: 1.7; margin: 14px 0; }
+        .btn { display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px; border-radius: 10px; cursor: pointer; border: 1px solid rgba(var(--accent-rgb)/0.5); background: #000; color: var(--accent); font: 700 11px 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: .08em; text-decoration: none; }
+        .btn:hover { background: var(--accent); color: #000; } .btn:disabled { opacity: .4; }
+        input, textarea, select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(var(--accent-rgb)/0.35); background: #000; color: #fff; font: 12.5px 'JetBrains Mono', monospace; }
+        textarea { min-height: 90px; resize: vertical; line-height: 1.5; }
+        input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); }
+        label.l { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; opacity: .7; margin: 12px 0 5px; }
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } @media (max-width: 620px) { .row { grid-template-columns: 1fr; } }
+        table { width: 100%; border-collapse: collapse; font-size: 12px; } th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid rgba(var(--accent-rgb)/0.15); vertical-align: top; } th { opacity: .6; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; }
+        .foot { text-align: center; font-size: 11px; opacity: .6; display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-top: 8px; } .foot a { color: var(--accent); }
+        .ok { color: #86efac; } .bad { color: #f87171; }
+        [hidden] { display: none !important; }
+    </style>
+    <link href="/shine.css" rel="stylesheet">
+    <link href="/glass.css" rel="stylesheet">
+</head>
+<body>
+    <a class="home" href="/manage/"><i class="fa-solid fa-arrow-left"></i> Staff</a>
+    <main class="wrap">
+        <div class="card doc"><h1>Staff tools</h1><div class="meta" id="who">Loading...</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px" id="tabs"></div></div>
+
+        <section id="maintenance" class="card doc" hidden>
+            <h2>Maintenance mode</h2>
+            <p>While this is on, visitors see the maintenance screen instead of the site and the API answers 503. Staff with this permission keep full access. Turn it on before you upload a big update, turn it off when the deploy has finished. Vercel's auto deploy cannot take the site down by itself, this is the switch that does.</p>
+            <div class="notice" id="mstate">...</div>
+            <label class="l" for="mmsg">Message for visitors (optional)</label>
+            <textarea id="mmsg" maxlength="300" placeholder="We are rolling out v4. Back soon."></textarea>
+            <div class="row">
+                <div><label class="l" for="meta">Estimated back at (optional)</label><input id="meta" type="datetime-local"></div>
+                <div><label class="l" for="mauto">When that time passes</label><select id="mauto"><option value="0">Stay on until I turn it off</option><option value="1">Turn off automatically</option></select></div>
+            </div>
+            <p style="margin-top:14px"><button class="btn" id="mon" type="button"><i class="fa-solid fa-power-off"></i> Turn on</button> <button class="btn" id="moff" type="button">Turn off</button></p>
+            <p id="mnote" style="font-size:11px;opacity:.7"></p>
+        </section>
+
+        <section id="keys" class="card doc" hidden>
+            <h2>API keys</h2>
+            <p>Keys let apps (like the PC app) use the API as you. They can never do more than your account can. <a href="/api-docs/">API docs</a></p>
+            <div class="row">
+                <div><label class="l" for="kname">Name (what is it for?)</label><input id="kname" maxlength="40" placeholder="PC app on my laptop"></div>
+                <div><label class="l" for="kscope">Access</label><select id="kscope"><option value="read">Read (higher rate limit)</option><option value="write" id="kwrite">Read + manage mods</option></select></div>
+            </div>
+            <p><button class="btn" id="kmake" type="button"><i class="fa-solid fa-key"></i> Create key</button></p>
+            <div class="notice" id="knew" hidden></div>
+            <table><thead><tr><th>Name</th><th>Access</th><th>Last used</th><th>Expires</th><th></th></tr></thead><tbody id="klist"></tbody></table>
+        </section>
+
+        <section id="copyright" class="card doc" hidden>
+            <h2>Sideload info, fingerprints and stamps</h2>
+            <p>Pick a mod. <b>Sideload info</b> is what the PC app uses to install it. <b>Fingerprints</b> (SHA-256) and <b>stamp tokens</b> are how we prove a file is ours. <a href="/copyright/">Takedown builder</a></p>
+            <label class="l" for="cmod">Mod</label><select id="cmod"></select>
+            <h3>Sideload info</h3>
+            <div class="row">
+                <div><label class="l" for="capk">Direct APK link (https, must download the file itself)</label><input id="capk" maxlength="500"></div>
+                <div><label class="l" for="cobb">OBB link (optional)</label><input id="cobb" maxlength="500"></div>
+            </div>
+            <div class="row">
+                <div><label class="l" for="csha">SHA-256 of the APK</label><input id="csha" maxlength="64" spellcheck="false"></div>
+                <div><label class="l" for="cpkg">Package name</label><input id="cpkg" maxlength="150" placeholder="com.example.game"></div>
+            </div>
+            <div class="row">
+                <div><label class="l" for="csize">Size in bytes</label><input id="csize" type="number" min="0"></div>
+                <div><label class="l" for="cnotes">Notes for installers</label><input id="cnotes" maxlength="500"></div>
+            </div>
+            <p><button class="btn" id="csave" type="button">Save sideload info</button> <span id="cmsg" style="font-size:12px"></span></p>
+            <h3>Official fingerprints</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="hsha" placeholder="SHA-256" style="flex:2;min-width:220px" maxlength="64" spellcheck="false"><input id="hlabel" placeholder="label (v1.2 release)" style="flex:1;min-width:140px" maxlength="80"><button class="btn" id="hadd" type="button">Add</button></div>
+            <p style="font-size:11px;opacity:.7">The PC app can hash a file for you (Tools tab). You can also drop a file on the <a href="/verify/">verify page</a> to get its hash.</p>
+            <table><tbody id="hlist"></tbody></table>
+            <h3>Stamp tokens</h3>
+            <p>A stamp is a signed code only this site can create. Put it inside the mod (the PC app's Stamp tool does that), and anyone can check it on the verify page.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="slabel" placeholder="label (v1.2 release)" style="flex:1;min-width:180px" maxlength="80"><button class="btn" id="sadd" type="button">Issue stamp</button></div>
+            <table><tbody id="slist"></tbody></table>
+        </section>
+    </main>
+<script>
+(function () {
+    var $ = function (id) { return document.getElementById(id); }, perms = new Set(), owner = false, me = null;
+    function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; }
+    async function api(path, opts) {
+        opts = opts || {};
+        var r = await fetch(path, Object.assign({ credentials: 'same-origin', headers: opts.body ? { 'Content-Type': 'application/json' } : {} }, opts));
+        var d = await r.json().catch(function () { return {}; });
+        if (!r.ok) throw Object.assign(new Error(d.error || 'Request failed'), { status: r.status });
+        return d;
+    }
+    var can = function (p) { return owner || perms.has(p); };
+    var fmt = function (ms) { return ms ? new Date(ms).toLocaleString([], { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'never'; };
+    var SECTIONS = [['maintenance', 'Maintenance', function () { return can('maintenance'); }], ['keys', 'API keys', function () { return !!me; }], ['copyright', 'Sideload & copyright', function () { return can('edit'); }]];
+    function show(id) {
+        SECTIONS.forEach(function (s) { $(s[0]).hidden = s[0] !== id; });
+        Array.prototype.forEach.call($('tabs').children, function (b) { b.style.background = b.dataset.id === id ? '#e4e4e7' : ''; b.style.color = b.dataset.id === id ? '#000' : ''; });
+        history.replaceState(null, '', '#' + id);
+        if (id === 'maintenance') loadMaint(); if (id === 'keys') loadKeys(); if (id === 'copyright') loadMods();
+    }
+    /* maintenance */
+    async function loadMaint() {
+        var d = await api('/api/maintenance');
+        $('mstate').textContent = d.on ? 'ON since ' + fmt(d.since) + (d.by ? ' (by ' + d.by + ')' : '') + '. Visitors see the maintenance screen.' : 'OFF. The site is open to everyone.';
+        $('mstate').style.borderColor = d.on ? 'rgba(245,158,11,.6)' : '';
+        $('mnote').textContent = d.forced ? 'Locked ON by the MAINTENANCE_MODE environment variable in Vercel. Remove it there to turn it off.' : '';
+        if (d.message && !$('mmsg').value) $('mmsg').value = d.message;
+    }
+    async function setMaint(on) {
+        var eta = $('meta').value ? new Date($('meta').value).getTime() : 0;
+        if (on && !confirm('Turn maintenance mode ON? Visitors will be locked out until you turn it off.')) return;
+        try { await api('/api/maintenance', { method: 'PUT', body: JSON.stringify({ on: on, message: $('mmsg').value, eta: eta, autoOff: $('mauto').value === '1' }) }); loadMaint(); } catch (e) { alert(e.message); }
+    }
+    $('mon').onclick = function () { setMaint(true); }; $('moff').onclick = function () { setMaint(false); };
+    /* keys */
+    async function loadKeys() {
+        $('kwrite').hidden = !(can('post') || can('edit') || can('delete'));
+        var d = await api('/api/keys'), b = $('klist'); b.textContent = '';
+        d.keys.forEach(function (k) {
+            var tr = el('tr'); tr.appendChild(el('td', '', k.name + ' (' + k.kid + ')')); tr.appendChild(el('td', '', k.scopes.join(', ')));
+            tr.appendChild(el('td', '', fmt(k.lastUsed))); tr.appendChild(el('td', '', k.revoked ? 'revoked' : fmt(k.expires)));
+            var td = el('td'); if (!k.revoked) { var x = el('button', 'btn', 'Revoke'); x.onclick = async function () { if (confirm('Revoke this key? Apps using it stop working.')) { await api('/api/keys/' + k.id, { method: 'DELETE' }); loadKeys(); } }; td.appendChild(x); }
+            tr.appendChild(td); b.appendChild(tr);
+        });
+        if (!d.keys.length) { var r = el('tr'); var c = el('td', '', 'No keys yet.'); c.colSpan = 5; r.appendChild(c); b.appendChild(r); }
+    }
+    $('kmake').onclick = async function () {
+        try {
+            var d = await api('/api/keys', { method: 'POST', body: JSON.stringify({ name: $('kname').value, scopes: $('kscope').value === 'write' ? ['read', 'write'] : ['read'] }) });
+            var n = $('knew'); n.hidden = false; n.textContent = d.note + '  ';
+            var code = el('code', '', d.key); code.style.userSelect = 'all'; code.style.wordBreak = 'break-all'; n.appendChild(code);
+            $('kname').value = ''; loadKeys();
+        } catch (e) { alert(e.message); }
+    };
+    /* copyright + sideload */
+    async function loadMods() {
+        if ($('cmod').options.length) return;
+        var list = await api('/api/posts');
+        list.forEach(function (p) { var o = el('option', '', '#' + p.id + '  ' + p.title); o.value = p.id; $('cmod').appendChild(o); });
+        loadMod();
+    }
+    async function loadMod() {
+        var id = $('cmod').value; if (!id) return; $('cmsg').textContent = '';
+        var f = null; try { f = await api('/api/v1/mods/' + id + '/file'); } catch (e) { /* none yet */ }
+        $('capk').value = (f && f.apk_url) || ''; $('cobb').value = (f && f.obb_url) || ''; $('csha').value = (f && f.sha256) || ''; $('cpkg').value = (f && f.package) || ''; $('csize').value = (f && f.size) || ''; $('cnotes').value = (f && f.notes) || '';
+        var r = await api('/api/v1/registry?post_id=' + id), hb = $('hlist'), sb = $('slist'); hb.textContent = ''; sb.textContent = '';
+        r.hashes.forEach(function (h) { var tr = el('tr'); tr.appendChild(el('td', '', h.sha256.slice(0, 16) + '...')); tr.appendChild(el('td', '', h.label || '')); tr.appendChild(el('td', '', fmt(h.at))); var td = el('td'); var x = el('button', 'btn', 'Remove'); x.onclick = async function () { await api('/api/v1/registry/' + h.id, { method: 'DELETE' }); loadMod(); }; td.appendChild(x); tr.appendChild(td); hb.appendChild(tr); });
+        r.stamps.forEach(function (s) { var tr = el('tr'); var c = el('td'); var code = el('code', '', s.token); code.style.userSelect = 'all'; c.appendChild(code); tr.appendChild(c); tr.appendChild(el('td', '', s.label || '')); tr.appendChild(el('td', '', fmt(s.at))); sb.appendChild(tr); });
+    }
+    $('cmod').onchange = loadMod;
+    $('csave').onclick = async function () {
+        try { await api('/api/v1/mods/' + $('cmod').value + '/file', { method: 'PUT', body: JSON.stringify({ apk_url: $('capk').value, obb_url: $('cobb').value, sha256: $('csha').value, package: $('cpkg').value, size: Number($('csize').value) || 0, notes: $('cnotes').value }) }); $('cmsg').textContent = 'Saved.'; loadMod(); } catch (e) { $('cmsg').textContent = e.message; }
+    };
+    $('hadd').onclick = async function () { try { await api('/api/v1/registry', { method: 'POST', body: JSON.stringify({ post_id: Number($('cmod').value), sha256: $('hsha').value, label: $('hlabel').value }) }); $('hsha').value = ''; loadMod(); } catch (e) { alert(e.message); } };
+    $('sadd').onclick = async function () { try { var d = await api('/api/v1/stamps', { method: 'POST', body: JSON.stringify({ post_id: Number($('cmod').value), label: $('slabel').value }) }); $('slabel').value = ''; loadMod(); alert('Stamp created:\n' + d.token); } catch (e) { alert(e.message); } };
+
+    (async function () {
+        var s = await api('/api/session').catch(function () { return {}; });
+        owner = !!s.owner; perms = new Set(s.permissions || []); me = s.user || (owner ? { owner: true } : null);
+        if (!me) { $('who').textContent = 'Log in first (use the login button on the home page), then come back.'; return; }
+        $('who').textContent = 'Signed in as ' + (owner ? 'owner' : s.user.username);
+        var first = null;
+        SECTIONS.forEach(function (s2) { if (!s2[2]()) return; first = first || s2[0]; var b = el('button', 'btn', s2[1]); b.dataset.id = s2[0]; b.onclick = function () { show(s2[0]); }; $('tabs').appendChild(b); });
+        var want = location.hash.slice(1), ok = SECTIONS.some(function (x) { return x[0] === want && x[2](); });
+        if (first) show(ok ? want : first); else $('who').textContent += '. Nothing here is available to your account yet.';
+    })();
+})();
+</script>
+</body>
+</html>
