@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Copyright & takedowns | standy.best</title>
+    <style>:root{--accent:#e4e4e7;--accent-rgb:228 228 231;--accent-mid:#a1a1aa;--accent-dark:#52525b;--soft-rgb:212 212 216;--bg:#050506;--bg2:#0a0a0b}</style>
+    <script src="/maint.js"></script>
+    <script src="/theme.js"></script>
+    <script src="/announce.js"></script>
+    <script src="/fx.js" defer></script>
+    <script src="/tilt.js" defer></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+        * { box-sizing: border-box; }
+        html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--accent); font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace; }
+        .home { z-index: 40; position: fixed; top: 16px; left: 16px; display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border: 1px solid rgba(var(--accent-rgb)/0.4); border-radius: 10px; background: #000; color: var(--accent); text-decoration: none; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; transition: all .25s; }
+        .home:hover { background: var(--accent); color: #000; }
+        .wrap { position: relative; z-index: 10; width: 100%; max-width: 820px; margin: 0 auto; padding: 84px 16px 60px; }
+        .card { padding: 24px 26px; border: 1px solid rgba(var(--accent-rgb)/0.3); border-radius: 16px; background: rgba(10,10,12,.88); box-shadow: 0 0 22px rgba(var(--accent-rgb)/0.14); margin-bottom: 16px; }
+        .doc h1 { margin: 0 0 6px; font-size: clamp(22px, 5vw, 32px); text-align: center; text-shadow: 0 0 12px rgba(var(--accent-rgb)/0.6); }
+        .doc h2 { margin: 26px 0 8px; font-size: 14px; text-transform: uppercase; letter-spacing: .1em; }
+        .doc h3 { margin: 16px 0 4px; font-size: 13px; }
+        .doc p, .doc li { font-size: 13px; line-height: 1.75; color: rgb(var(--soft-rgb)); overflow-wrap: anywhere; }
+        .doc p { margin: 6px 0; } .doc ul { margin: 6px 0; padding-left: 20px; } .doc li { margin: 3px 0; }
+        .doc a { color: var(--accent); }
+        .doc code, pre { font-family: inherit; background: #000; border: 1px solid rgba(var(--accent-rgb)/0.2); border-radius: 6px; padding: 1px 6px; font-size: 12px; }
+        pre { display: block; padding: 12px; overflow-x: auto; line-height: 1.6; white-space: pre; margin: 8px 0; }
+        .meta { text-align: center; font-size: 11px; opacity: .55; margin: 0 0 18px; }
+        .notice { padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(var(--accent-rgb)/0.35); background: rgba(255,255,255,.04); font-size: 13px; line-height: 1.7; margin: 14px 0; }
+        .btn { display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px; border-radius: 10px; cursor: pointer; border: 1px solid rgba(var(--accent-rgb)/0.5); background: #000; color: var(--accent); font: 700 11px 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: .08em; text-decoration: none; }
+        .btn:hover { background: var(--accent); color: #000; } .btn:disabled { opacity: .4; }
+        input, textarea, select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(var(--accent-rgb)/0.35); background: #000; color: #fff; font: 12.5px 'JetBrains Mono', monospace; }
+        textarea { min-height: 90px; resize: vertical; line-height: 1.5; }
+        input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); }
+        label.l { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; opacity: .7; margin: 12px 0 5px; }
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } @media (max-width: 620px) { .row { grid-template-columns: 1fr; } }
+        table { width: 100%; border-collapse: collapse; font-size: 12px; } th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid rgba(var(--accent-rgb)/0.15); vertical-align: top; } th { opacity: .6; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; }
+        .foot { text-align: center; font-size: 11px; opacity: .6; display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-top: 8px; } .foot a { color: var(--accent); }
+        .ok { color: #86efac; } .bad { color: #f87171; }
+        [hidden] { display: none !important; }
+    </style>
+    <link href="/shine.css" rel="stylesheet">
+    <link href="/glass.css" rel="stylesheet">
+</head>
+<body>
+    <a class="home" href="/"><i class="fa-solid fa-house"></i> Home</a>
+    <main class="wrap">
+
+        <div class="card doc">
+<h1>Copyright &amp; takedowns</h1>
+<div class="meta">Our work is shared, not given away</div>
+<div class="notice">All of our work is licensed under a <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution-NonCommercial 4.0 International License</a> (creativecommons.org). This means you can share, copy, or distribute in any way, but you cannot sell it or claim it as your own.</div>
+<p>Sharing with credit is welcome. Selling our mods, paywalling them, removing credit or passing them off as someone else's work is not. If you find that, tell us on <a href="https://discord.gg/yfA43ADx" target="_blank" rel="noopener noreferrer">Discord</a> with the link. To check if a file is ours, use the <a href="/verify/">verify page</a>.</p>
+        </div>
+        <div class="card doc">
+<h2>Takedown notice builder</h2>
+<p>Builds the text of a DMCA takedown notice (US 17 U.S.C. 512(c)(3)) to send to the platform hosting a copy, such as a website host, file host or store. It runs in your browser and sends nothing anywhere. It is a template, not legal advice. Only use it for work you own, and only where the copy is not allowed by the license above, because a false notice can have legal consequences.</p>
+<div class="row">
+<div><label class="l" for="who">Your name or group</label><input id="who" value="standy.best" maxlength="80"></div>
+<div><label class="l" for="contact">Contact for the platform</label><input id="contact" placeholder="email or form link (you choose)" maxlength="120"></div>
+</div>
+<div class="row">
+<div><label class="l" for="platform">Platform name</label><input id="platform" placeholder="e.g. the site or file host" maxlength="80"></div>
+<div><label class="l" for="addr">Platform copyright agent (if known)</label><input id="addr" placeholder="Copyright Agent" maxlength="100"></div>
+</div>
+<label class="l" for="orig">Our original work (links to the mod page)</label>
+<textarea id="orig" placeholder="https://standy.best/mod/12"></textarea>
+<label class="l" for="inf">Where the copy is (exact links)</label>
+<textarea id="inf" placeholder="https://..."></textarea>
+<label class="l">What is wrong with the copy</label>
+<div style="font-size:12px;line-height:2">
+<label><input type="checkbox" class="why" value="it is being sold or placed behind a paywall, which the license does not allow (non-commercial only)" style="width:auto"> Sold, paywalled or monetised</label><br>
+<label><input type="checkbox" class="why" value="it is presented as the uploader's own work, with our credit removed or replaced" style="width:auto"> Credit removed / claimed as their own</label><br>
+<label><input type="checkbox" class="why" value="it has no attribution or license link as the license requires" style="width:auto"> No attribution or license link</label>
+</div>
+<label class="l" for="evid">Evidence (hash match, stamp token, dates)</label>
+<textarea id="evid" placeholder="SHA-256 matches our registered file. Stamp token STBY1-... verifies at https://standy.best/verify/"></textarea>
+<label class="l" for="sig">Electronic signature (full name)</label>
+<input id="sig" maxlength="80">
+<p style="margin-top:14px"><button class="btn" id="build" type="button"><i class="fa-solid fa-file-lines"></i> Build notice</button> <button class="btn" id="copy" type="button" hidden><i class="fa-solid fa-copy"></i> Copy</button></p>
+<textarea id="out" style="min-height:340px" hidden readonly></textarea>
+<h3>Before you send it</h3>
+<ul>
+<li>A notice only works against copies that break the license. Someone who shares our mod for free and credits us is allowed to.</li>
+<li>You can only claim what you made. The game itself, and any other person's work, is not ours to claim.</li>
+<li>Consider whether the copy could be fair use. Sending a notice you know is false can make you liable.</li>
+<li>The platform may pass your notice to the uploader, who can send a counter-notice.</li>
+</ul>
+        </div>
+        <div class="foot"><a href="/privacy/">Privacy</a><a href="/license/">License</a><a href="/copyright/">Copyright</a><a href="/verify/">Verify a mod</a><a href="/api-docs/">API</a><a href="/rules/">Rules</a></div>
+    </main>
+<script>
+(function () {
+    var $ = function (id) { return document.getElementById(id); };
+    $('build').onclick = function () {
+        var why = Array.prototype.map.call(document.querySelectorAll('.why:checked'), function (c) { return '  - ' + c.value; }).join('\n') || '  - (describe the problem)';
+        var v = function (id, d) { return $(id).value.trim() || d; };
+        var t = [
+'To: ' + v('addr', 'Designated Copyright Agent') + ', ' + v('platform', '[platform]'),
+'Date: ' + new Date().toISOString().slice(0, 10),
+'Subject: Notice of copyright infringement (DMCA)',
+'',
+'1. Copyrighted work I am reporting:',
+v('orig', '[links to the original]'),
+'',
+'   The work is made by ' + v('who', '[owner]') + ' and shared under the Creative Commons Attribution-NonCommercial 4.0 license (https://creativecommons.org/licenses/by-nc/4.0/).',
+'',
+'2. Material that infringes, and where to find it:',
+v('inf', '[links to the copy]'),
+'',
+'3. Why this use is not authorized by the license:',
+why,
+'',
+'4. Supporting information:',
+v('evid', '(none)'),
+'',
+'5. Contact information: ' + v('who', '') + ', ' + v('contact', '[contact]'),
+'',
+'6. I have a good faith belief that use of the material in the manner complained of is not authorized by the copyright owner, its agent, or the law.',
+'',
+'7. The information in this notification is accurate, and under penalty of perjury, I am authorized to act on behalf of the owner of the exclusive right that is allegedly infringed.',
+'',
+'Signature: /' + v('sig', '[full name]') + '/'
+        ].join('\n');
+        $('out').value = t; $('out').hidden = false; $('copy').hidden = false;
+    };
+    $('copy').onclick = function () { $('out').select(); try { document.execCommand('copy'); } catch (e) { /* user can copy by hand */ } this.textContent = 'Copied'; };
+})();
+</script>
+</body>
+</html>
