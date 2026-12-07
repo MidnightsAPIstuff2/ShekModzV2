@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify a mod | standy.best</title>
+    <style>:root{--accent:#e4e4e7;--accent-rgb:228 228 231;--accent-mid:#a1a1aa;--accent-dark:#52525b;--soft-rgb:212 212 216;--bg:#050506;--bg2:#0a0a0b}</style>
+    <script src="/maint.js"></script>
+    <script src="/theme.js"></script>
+    <script src="/announce.js"></script>
+    <script src="/fx.js" defer></script>
+    <script src="/tilt.js" defer></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+        * { box-sizing: border-box; }
+        html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--accent); font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace; }
+        .home { z-index: 40; position: fixed; top: 16px; left: 16px; display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border: 1px solid rgba(var(--accent-rgb)/0.4); border-radius: 10px; background: #000; color: var(--accent); text-decoration: none; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; transition: all .25s; }
+        .home:hover { background: var(--accent); color: #000; }
+        .wrap { position: relative; z-index: 10; width: 100%; max-width: 820px; margin: 0 auto; padding: 84px 16px 60px; }
+        .card { padding: 24px 26px; border: 1px solid rgba(var(--accent-rgb)/0.3); border-radius: 16px; background: rgba(10,10,12,.88); box-shadow: 0 0 22px rgba(var(--accent-rgb)/0.14); margin-bottom: 16px; }
+        .doc h1 { margin: 0 0 6px; font-size: clamp(22px, 5vw, 32px); text-align: center; text-shadow: 0 0 12px rgba(var(--accent-rgb)/0.6); }
+        .doc h2 { margin: 26px 0 8px; font-size: 14px; text-transform: uppercase; letter-spacing: .1em; }
+        .doc h3 { margin: 16px 0 4px; font-size: 13px; }
+        .doc p, .doc li { font-size: 13px; line-height: 1.75; color: rgb(var(--soft-rgb)); overflow-wrap: anywhere; }
+        .doc p { margin: 6px 0; } .doc ul { margin: 6px 0; padding-left: 20px; } .doc li { margin: 3px 0; }
+        .doc a { color: var(--accent); }
+        .doc code, pre { font-family: inherit; background: #000; border: 1px solid rgba(var(--accent-rgb)/0.2); border-radius: 6px; padding: 1px 6px; font-size: 12px; }
+        pre { display: block; padding: 12px; overflow-x: auto; line-height: 1.6; white-space: pre; margin: 8px 0; }
+        .meta { text-align: center; font-size: 11px; opacity: .55; margin: 0 0 18px; }
+        .notice { padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(var(--accent-rgb)/0.35); background: rgba(255,255,255,.04); font-size: 13px; line-height: 1.7; margin: 14px 0; }
+        .btn { display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px; border-radius: 10px; cursor: pointer; border: 1px solid rgba(var(--accent-rgb)/0.5); background: #000; color: var(--accent); font: 700 11px 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: .08em; text-decoration: none; }
+        .btn:hover { background: var(--accent); color: #000; } .btn:disabled { opacity: .4; }
+        input, textarea, select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(var(--accent-rgb)/0.35); background: #000; color: #fff; font: 12.5px 'JetBrains Mono', monospace; }
+        textarea { min-height: 90px; resize: vertical; line-height: 1.5; }
+        input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); }
+        label.l { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; opacity: .7; margin: 12px 0 5px; }
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } @media (max-width: 620px) { .row { grid-template-columns: 1fr; } }
+        table { width: 100%; border-collapse: collapse; font-size: 12px; } th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid rgba(var(--accent-rgb)/0.15); vertical-align: top; } th { opacity: .6; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; }
+        .foot { text-align: center; font-size: 11px; opacity: .6; display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-top: 8px; } .foot a { color: var(--accent); }
+        .ok { color: #86efac; } .bad { color: #f87171; }
+        [hidden] { display: none !important; }
+    </style>
+    <link href="/shine.css" rel="stylesheet">
+    <link href="/glass.css" rel="stylesheet">
+</head>
+<body>
+    <a class="home" href="/"><i class="fa-solid fa-house"></i> Home</a>
+    <main class="wrap">
+
+        <div class="card doc">
+<h1>Is this mod really ours?</h1>
+<div class="meta">Check a file or a stamp token against our records</div>
+<p>Every official release can be recorded here by its fingerprint (a SHA-256 hash) and can carry a signed <b>stamp token</b> inside the file. Check either one below. Your file is hashed in your browser, it is never uploaded.</p>
+<label class="l" for="file">File (up to about 500 MB)</label>
+<input id="file" type="file">
+<label class="l" for="sha">or SHA-256</label>
+<input id="sha" placeholder="64 hex characters" maxlength="64" autocomplete="off" spellcheck="false">
+<label class="l" for="tok">or stamp token</label>
+<input id="tok" placeholder="STBY1-12-ab12cd34ef-0123456789ab" maxlength="80" autocomplete="off" spellcheck="false">
+<p style="margin-top:14px"><button class="btn" id="go" type="button"><i class="fa-solid fa-shield-halved"></i> Check</button></p>
+<div class="notice" id="res" hidden></div>
+<h2>How to read the result</h2>
+<ul>
+<li><b>Match:</b> this exact file or token is one we registered or issued.</li>
+<li><b>No match:</b> does not prove a file is fake. A file that was repacked, re-signed or edited has a different fingerprint. If it holds a stamp token, check that too.</li>
+</ul>
+        </div>
+        <div class="foot"><a href="/privacy/">Privacy</a><a href="/license/">License</a><a href="/copyright/">Copyright</a><a href="/verify/">Verify a mod</a><a href="/api-docs/">API</a><a href="/rules/">Rules</a></div>
+    </main>
+<script>
+(function () {
+    var $ = function (id) { return document.getElementById(id); };
+    function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
+    async function hashFile(f) {
+        if (f.size > 500 * 1024 * 1024) throw new Error('That file is too big to hash in the browser. Use the PC app or paste its SHA-256.');
+        var buf = await crypto.subtle.digest('SHA-256', await f.arrayBuffer());
+        return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    }
+    $('file').addEventListener('change', async function () {
+        var f = this.files[0]; if (!f) return;
+        $('res').hidden = false; $('res').textContent = 'Hashing ' + f.name + '...';
+        try { $('sha').value = await hashFile(f); $('res').hidden = true; } catch (e) { $('res').textContent = e.message; }
+    });
+    $('go').onclick = async function () {
+        var sha = $('sha').value.trim().toLowerCase(), tok = $('tok').value.trim(), res = $('res');
+        if (!sha && !tok) { res.hidden = false; res.textContent = 'Pick a file or paste a hash or token first.'; return; }
+        res.hidden = false; res.textContent = 'Checking...';
+        try {
+            var out = [];
+            if (sha) out.push(await (await fetch('/api/v1/verify?sha256=' + encodeURIComponent(sha))).json());
+            if (tok) out.push(await (await fetch('/api/v1/verify?token=' + encodeURIComponent(tok))).json());
+            res.innerHTML = out.map(function (d) {
+                if (d.error) return '<div class="bad">' + esc(d.error) + '</div>';
+                var h = '<div class="' + (d.match ? 'ok' : 'bad') + '"><b>' + (d.match ? 'Match' : 'No match') + '</b> (' + esc(d.checked) + ')</div><div>' + esc(d.note) + '</div>';
+                (d.matches || (d.mod ? [{ mod: d.mod, label: d.label }] : [])).forEach(function (m) {
+                    if (m.mod) h += '<div style="margin-top:6px">Official mod: <a href="' + esc(m.mod.page) + '">' + esc(m.mod.title) + '</a> by ' + esc(m.mod.author) + (m.label ? ' (' + esc(m.label) + ')' : '') + '</div>';
+                });
+                if (d.issued) h += '<div>Issued: ' + new Date(d.issued).toLocaleString() + '</div>';
+                return h;
+            }).join('<hr style="border:0;border-top:1px solid rgba(255,255,255,.15);margin:10px 0">');
+        } catch (e) { res.textContent = 'Could not check right now. Try again later.'; }
+    };
+})();
+</script>
+</body>
+</html>
