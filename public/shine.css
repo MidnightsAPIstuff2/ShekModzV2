@@ -1,93 +1,38 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap');
-/* standy.best liquid glass. Loaded after shine.css, so it replaces the old glossy/neon look.
-   Colours still come from the theme variables (--accent-rgb etc.), so every theme keeps working. */
-
-/* ---- soft light behind the glass: it is what the panels blur and refract ---- */
-body::before {
-  content: ''; position: fixed; inset: -20vmax; z-index: 0; pointer-events: none;
-  background:
-    radial-gradient(38vmax 38vmax at 18% 22%, rgba(var(--accent-rgb) / .16), transparent 70%),
-    radial-gradient(34vmax 34vmax at 82% 38%, rgba(var(--accent-rgb) / .10), transparent 70%),
-    radial-gradient(42vmax 42vmax at 50% 92%, rgba(var(--accent-rgb) / .12), transparent 70%);
-  transform: translate3d(calc(var(--px, 0) * -26px), calc(var(--py, 0) * -18px), 0);
-  transition: transform .5s cubic-bezier(.2,.7,.2,1);
-  animation: orbDrift 40s ease-in-out infinite alternate;
-}
-@keyframes orbDrift { from { filter: hue-rotate(0deg); } to { filter: hue-rotate(0deg) brightness(1.15); } }
-
-/* ---- type: plain sentence-case UI text instead of terminal caps ---- */
-html, body, button, input, textarea, select { font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif !important; }
-.font-mono, .tile, .btn, .tab, .field, .item, .home, .stat, .pill, .filters button, .themes button { font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif !important; }
-code, pre, kbd, .mono, .brand { font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace !important; }
-* { text-transform: none !important; letter-spacing: normal !important; }
-.tracking-tighter { letter-spacing: -0.035em !important; }
-.brand { letter-spacing: -0.01em !important; }
-
-/* ---- calmer glow ---- */
-.glow-text { text-shadow: none !important; }
-.animate-pulse-glow, .chrome-gradient, .glint { animation: none !important; filter: none !important; }
-.chrome-gradient, .glint {
-  background-image: linear-gradient(180deg, #fff 0%, var(--accent) 52%, var(--accent-mid) 100%) !important;
-  background-size: 100% 100% !important;
-}
-.sweeping { animation: none !important; }
-
-/* ---- the glass itself ---- */
-.glass-panel, .glow-box-sm, .glow-heavy, .card, .panel, .tile, .mod, .btn, .home, .shine, .admin-menu, .item.cur {
-  background-color: rgba(255, 255, 255, .055) !important;
+/* standy.best: everything glossy. A soft diagonal sheen, a bright top edge, a spotlight that follows the mouse (see fx.js),
+   and a sweep of light across buttons and panels on hover. Colours come from the theme variables. */
+.glass-panel, .glow-box-sm, .glow-heavy, .card, .btn, .home, .shine,
+.glass-panel:hover,
+.glow-box-sm:hover,
+.glow-heavy:hover,
+.card:hover,
+.btn:hover,
+.home:hover,
+.shine:hover {
   background-image:
-    radial-gradient(420px circle at var(--gx, 30%) var(--gy, -25%), rgba(255,255,255,.17), rgba(255,255,255,0) 55%),
-    linear-gradient(135deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,.025) 38%, rgba(255,255,255,0) 62%, rgba(255,255,255,.05) 100%) !important;
-  background-size: 100% 100% !important; background-position: 0 0 !important; background-repeat: no-repeat !important;
-  -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7);
-  border: 1px solid rgba(255, 255, 255, .13) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.32),
-    inset 0 0 0 1px rgba(255,255,255,.035),
-    inset 0 -14px 28px rgba(255,255,255,.022),
-    0 10px 34px rgba(0,0,0,.38) !important;
+    radial-gradient(360px circle at var(--gx, 28%) var(--gy, -30%), rgba(255,255,255,.14), rgba(255,255,255,0) 60%),
+    linear-gradient(105deg, rgba(255,255,255,0) 38%, rgba(255,255,255,.30) 50%, rgba(255,255,255,0) 62%),
+    linear-gradient(118deg, rgba(255,255,255,.15) 0%, rgba(255,255,255,.045) 24%, rgba(255,255,255,0) 42%, rgba(255,255,255,0) 74%, rgba(255,255,255,.07) 100%);
+  background-size: 100% 100%, 260% 100%, 100% 100%;
+  background-position: 0 0, 160% 0, 0 0;
+  background-repeat: no-repeat;
 }
-.glass-panel:hover, .glow-box-sm:hover, .glow-heavy:hover, .card:hover, .tile:hover, .mod:hover, .btn:hover, .home:hover {
-  border-color: rgba(255,255,255,.26) !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 0 0 1px rgba(255,255,255,.05), 0 14px 40px rgba(0,0,0,.45), 0 0 28px rgba(var(--accent-rgb) / .12) !important;
+/* the sweep of light runs once when the pointer arrives, then fx.js makes it wait 5 seconds before it can run again */
+.sweeping { animation: sweepMove .9s ease-out; }
+@keyframes sweepMove { from { background-position: 0 0, 160% 0, 0 0; } to { background-position: 0 0, -60% 0, 0 0; } }
+.glass-panel, .glow-box-sm, .glow-heavy, .card, .btn, .home, .shine { transition: box-shadow .25s, border-color .25s, background-color .25s, color .25s; }
+
+/* bright top edge + dark bottom edge = a glass lip */
+.card, .btn, .home {
+  box-shadow: 0 0 22px rgba(var(--accent-rgb) / .22), inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 0 rgba(0,0,0,.5);
 }
-/* pill buttons: a bit rounder, slightly brighter glass */
-button.glow-box-sm, a.glow-box-sm, .btn, .home { border-radius: 999px !important; background-color: rgba(255,255,255,.07) !important; }
-.btn.ok { background-color: rgba(74,222,128,.10) !important; } .btn.no { background-color: rgba(248,113,113,.10) !important; }
-button.glow-box-sm:hover, a.glow-box-sm:hover { background-color: rgba(255,255,255,.92) !important; }
-.btn:hover, .home:hover { background-color: rgba(255,255,255,.9) !important; }
-.btn.ok:hover { background-color: #86efac !important; } .btn.no:hover { background-color: #f87171 !important; }
-/* the primary action stays solid so it still stands out */
-#createPostBtn { background-color: rgba(255,255,255,.92) !important; color: #000 !important; }
+.btn:hover, .home:hover { box-shadow: 0 0 24px rgba(var(--accent-rgb) / .5), inset 0 1px 0 rgba(255,255,255,.4), inset 0 -1px 0 rgba(0,0,0,.4); }
 
-/* sticky header: frosted bar */
-header.shine {
-  border: 0 !important; border-bottom: 1px solid rgba(255,255,255,.10) !important; border-radius: 0 !important;
-  background-color: rgba(10, 10, 14, .42) !important;
-  -webkit-backdrop-filter: blur(26px) saturate(1.8); backdrop-filter: blur(26px) saturate(1.8);
-  box-shadow: 0 1px 0 rgba(255,255,255,.06) inset, 0 12px 30px rgba(0,0,0,.3) !important;
+/* metallic text with a moving glint */
+.glint {
+  background-image: linear-gradient(105deg, var(--accent-mid) 0%, var(--accent-mid) 30%, var(--accent) 40%, #fff 50%, var(--accent) 60%, var(--accent-mid) 70%, var(--accent-mid) 100%);
+  background-size: 260% 100%;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  animation: glintMove 5s linear infinite;
 }
-footer { background-color: rgba(10,10,14,.35) !important; -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
-
-/* popups: dim + blur the page, the window itself is glass */
-[class*="fixed"][class*="inset-0"][class*="bg-black"] { background-color: rgba(4,4,8,.55) !important; -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); }
-[class*="fixed"][class*="inset-0"] .glass-panel { background-color: rgba(20,20,26,.58) !important; border-radius: 22px !important; }
-
-/* fields: soft inset glass */
-input:not([type=file]):not([type=color]):not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select {
-  background-color: rgba(0,0,0,.26) !important; border: 1px solid rgba(255,255,255,.13) !important; border-radius: 14px !important;
-  box-shadow: inset 0 1px 3px rgba(0,0,0,.35); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-}
-input:focus, textarea:focus, select:focus { border-color: rgba(255,255,255,.38) !important; outline: none !important; box-shadow: inset 0 1px 3px rgba(0,0,0,.35), 0 0 0 3px rgba(var(--accent-rgb) / .14) !important; }
-
-/* status chips and the soft "coming soon" button keep their meaning, just calmer */
-.rounded-full.border { backdrop-filter: blur(10px); }
-
-/* ---- 3D tilt (tilt.js) ---- */
-[data-tilt], #postsContainer > div, .mod, .tile { transform-style: preserve-3d; will-change: transform; transition: transform .45s cubic-bezier(.2,.7,.2,1), border-color .25s, box-shadow .3s, background-color .25s; }
-.tilt-live { transition: transform .08s linear, border-color .25s, box-shadow .3s, background-color .25s !important; }
-.tilt-live { box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 22px 50px rgba(0,0,0,.5), 0 0 30px rgba(var(--accent-rgb) / .14) !important; }
-@media (hover: none), (prefers-reduced-motion: reduce) {
-  [data-tilt], #postsContainer > div, .mod, .tile { transform: none !important; will-change: auto; }
-  body::before { animation: none; transform: none; }
-}
+@keyframes glintMove { 0% { background-position: 100% 0; } 22% { background-position: 0% 0; } 100% { background-position: 0% 0; } }
+@media (prefers-reduced-motion: reduce) { .glint { animation: none; } .glass-panel, .glow-box-sm, .glow-heavy, .card, .btn, .home, .shine { transition: none; } }
