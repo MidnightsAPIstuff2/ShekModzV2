@@ -34,12 +34,14 @@ const PERMISSIONS = [
   { key: 'publish', label: 'Publishing requests (read, accept, decline, reply)' },
   { key: 'rules', label: 'Edit the rules / TOS page (the owner approves changes)' },
   { key: 'posts', label: 'Write posts on the Posts page' },
+  { key: 'chatmod', label: 'Moderate the chatroom (kick, ban, delete messages)' },
+  { key: 'maintenance', label: 'Turn maintenance mode on and off' },
 ];
 const PERM_KEYS = PERMISSIONS.map((p) => p.key);
 const ROLES = {
   member: { label: 'Member', perms: [] },
   mod_maker: { label: 'Mod Maker', perms: ['post'] },
-  moderator: { label: 'Moderator', perms: ['delete', 'staffchat', 'publish'] },
+  moderator: { label: 'Moderator', perms: ['delete', 'staffchat', 'publish', 'chatmod'] },
   admin: { label: 'Admin', perms: PERM_KEYS },
   custom: { label: 'Custom', perms: null }, // picked by the owner, stored per account
 };
@@ -236,6 +238,38 @@ function getDb() {
           await client.execute({ sql: 'INSERT INTO settings (key, value) VALUES (?, ?)', args: ['seed_devlog_v3', '1'] });
         }
       } catch (e) { /* the seed is optional */ }
+
+      await client.execute(`CREATE TABLE IF NOT EXISTS chat_messages (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        room TEXT NOT NULL,
+        user_id INTEGER NOT NULL DEFAULT 0,
+        name TEXT NOT NULL,
+        body TEXT NOT NULL,
+        kind TEXT NOT NULL DEFAULT 'msg',
+        deleted INTEGER NOT NULL DEFAULT 0,
+        del_at INTEGER NOT NULL DEFAULT 0,
+        created_at INTEGER NOT NULL
+      )`);
+      await client.execute('CREATE INDEX IF NOT EXISTS chat_messages_room ON chat_messages (room, id)');
+      await client.execute(`CREATE TABLE IF NOT EXISTS chat_bans (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        name TEXT NOT NULL,
+        kind TEXT NOT NULL,
+        reason TEXT NOT NULL DEFAULT '',
+        by_name TEXT NOT NULL,
+        until INTEGER NOT NULL DEFAULT 0,
+        active INTEGER NOT NULL DEFAULT 1,
+        created_at INTEGER NOT NULL
+      )`);
+      await client.execute('CREATE INDEX IF NOT EXISTS chat_bans_user ON chat_bans (user_id, active)');
+      await client.execute(`CREATE TABLE IF NOT EXISTS chat_presence (
+        pkey TEXT PRIMARY KEY,
+        user_id INTEGER NOT NULL DEFAULT 0,
+        name TEXT NOT NULL,
+        room TEXT NOT NULL,
+        seen INTEGER NOT NULL
+      )`);
       await client.execute(`CREATE TABLE IF NOT EXISTS sounds (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL,
@@ -755,6 +789,26 @@ function cleanLinks(v) {
 }
 const profImg = (id, kind, v) => v ? `/api/profiles/${encodeURIComponent(id)}/${kind}?v=${Number(v)}` : null;
 
+
+/* ---------- chatroom (chatroom.standy.best) ---------- */
+const CHAT_ROOMS = ['general', 'modding', 'off-topic'];
+const CHAT_MAX = 500, CHAT_KICK_MS = 2 * 60 * 1000;
+const CHAT_DURATIONS = { '1h': 3600e3, '1d': 24 * 3600e3, '7d': 7 * 24 * 3600e3, perm: 0 };
+const chatRate = new Map();
+function chatLimited(key, max = 5, gap = 800) {   // per person: about 1 message a second, bursts of 5 per 10s. Per connection (shared wifi) is looser.
+  const now = Date.now(), rec = (chatRate.get(key) || []).filter((t) => now - t < 10000);
+  if (rec.length >= max || (gap && rec.length && now - rec[rec.length - 1] < gap)) { chatRate.set(key, rec); return true; }
+  rec.push(now); chatRate.set(key, rec); if (chatRate.size > 4000) chatRate.clear();
+  return false;
+}
+const chatRank = (role, perms) => role === 'owner' ? 100 : role === 'admin' ? 80 : role === 'moderator' ? 60 : (perms.includes('chatmod') ? 50 : 0);
+const chatClean = (v, n) => (typeof v === 'string' ? v.replace(/\r\n?/g, ' ').replace(/[\u0000-\u001f\u007f​-‏‪-‮⁦-⁩]/g, '').replace(/\s+/g, ' ').trim().slice(0, n) : '');
+async function chatActiveBan(db, uid) {
+  if (!uid) return null;
+  const r = (await db.execute({ sql: 'SELECT kind, reason, by_name, until FROM chat_bans WHERE user_id = ? AND active = 1 AND (until = 0 OR until > ?) ORDER BY id DESC LIMIT 1', args: [uid, Date.now()] })).rows[0];
+  return r ? { kind: r.kind, reason: r.reason, by: r.by_name, until: Number(r.until) } : null;
+}
+
 /* ---------- API handler ---------- */
 async function handleApi(req, res) {
   const url = new URL(req.url, 'http://localhost');
@@ -767,6 +821,8 @@ async function handleApi(req, res) {
   const ip = clientIp(req) || 'unknown';   // Vercel's own header first; a visitor can't forge it
   // Every request that changes something must come from this site (browsers always send Origin on these).
   if (method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS' && badOrigin(req)) return send(res, 403, { error: 'Bad origin.' });
+  // maintenance gate, API keys and the public /api/v1 live in api-ext.js
+  if (await require('./api-ext').handle({ req, res, url, pathname, method, ip, getDb, getAuth, send, readJson, requirePerm, validatePost, rowToPost, POST_SELECT, authForUser, PERM_KEYS, STATUSES, banMessage })) return;
   const secure = process.env.VERCEL || process.env.NODE_ENV === 'production' ? '; Secure' : '';
   const sessionCookie = (token) => `shek_session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${SESSION_TTL_S}${secure}`;
 
@@ -1218,6 +1274,115 @@ async function handleApi(req, res) {
     }
   }
 
+
+
+  /* ----- chatroom ----- */
+  if (pathname === '/api/chatroom' || pathname.startsWith('/api/chatroom/')) {
+    const auth = await getAuth(req);
+    if (!auth || (!auth.owner && !auth.user)) return send(res, auth && auth.banned ? 403 : 401, auth && auth.banned ? { error: banMessage(auth.banned), banned: auth.banned } : { error: 'Log in to use the chatroom.' });
+    const db = await getDb();
+    const owner = !!auth.owner;
+    const myId = owner ? 0 : Number(auth.user.id);
+    const myName = owner ? 'Owner' : auth.user.username;
+    const myRole = owner ? 'owner' : (ROLES[auth.user.role] ? auth.user.role : 'member');
+    const myPerms = owner ? PERM_KEYS : [...auth.perms];
+    const myRank = chatRank(myRole, myPerms);
+    const canMod = owner || auth.perms.has('chatmod');
+    const pkey = owner ? 'owner' : 'u' + myId;
+    const me = { name: myName, role: myRole, roleLabel: owner ? 'Owner' : ROLES[myRole].label, staff: canMod, id: myId };
+    const ban = owner ? null : await chatActiveBan(db, myId);
+    const sysMsg = (room, text) => db.execute({ sql: "INSERT INTO chat_messages (room, user_id, name, body, kind, created_at) VALUES (?,?,?,?,'system',?)", args: [room, 0, 'system', text, Date.now()] });
+
+    if (pathname === '/api/chatroom' && method === 'GET') {
+      if (ban) return send(res, 200, { me, ban, messages: [], removed: [], online: [], rooms: CHAT_ROOMS, now: Date.now() });
+      const room = CHAT_ROOMS.includes(url.searchParams.get('room')) ? url.searchParams.get('room') : 'general';
+      const after = Math.max(0, Number(url.searchParams.get('after')) || 0);
+      const since = Math.max(0, Number(url.searchParams.get('since')) || 0);
+      const sel = `SELECT m.id, m.user_id, m.name, m.body, m.kind, m.created_at, u.role AS role, u.permissions AS perms, pi.updated AS av
+        FROM chat_messages m LEFT JOIN users u ON u.id = m.user_id AND m.user_id > 0
+        LEFT JOIN profile_images pi ON pi.user_id = m.user_id AND pi.kind = 'avatar'`;
+      const rows = after
+        ? (await db.execute({ sql: sel + ' WHERE m.room = ? AND m.deleted = 0 AND m.id > ? ORDER BY m.id ASC LIMIT 100', args: [room, after] })).rows
+        : (await db.execute({ sql: sel + ' WHERE m.room = ? AND m.deleted = 0 ORDER BY m.id DESC LIMIT 60', args: [room] })).rows.reverse();
+      const messages = rows.map((r) => {
+        const isOwnerMsg = Number(r.user_id) === 0 && r.kind !== 'system';
+        const role = isOwnerMsg ? 'owner' : (ROLES[r.role] ? r.role : 'member');
+        const perms = isOwnerMsg ? PERM_KEYS : effectivePerms({ role: r.role, permissions: r.perms });
+        return { id: Number(r.id), kind: r.kind, name: r.name, body: r.body, time: Number(r.created_at), role, staff: r.kind !== 'system' && (isOwnerMsg || perms.includes('chatmod')), rank: chatRank(role, perms), uid: Number(r.user_id), avatar: r.av ? `/api/profiles/${encodeURIComponent(r.name)}/avatar?v=${Number(r.av)}` : null };
+      });
+      const removed = since ? (await db.execute({ sql: 'SELECT id FROM chat_messages WHERE room = ? AND deleted = 1 AND del_at > ? LIMIT 100', args: [room, since] })).rows.map((r) => Number(r.id)) : [];
+      let online = null;
+      if (url.searchParams.get('hb') === '1') {
+        const now = Date.now();
+        await db.execute({ sql: 'INSERT INTO chat_presence (pkey, user_id, name, room, seen) VALUES (?,?,?,?,?) ON CONFLICT(pkey) DO UPDATE SET room=excluded.room, seen=excluded.seen, name=excluded.name', args: [pkey, myId, myName, room, now] });
+        const pr = (await db.execute({ sql: `SELECT p.name, p.room, p.user_id, u.role AS role, u.permissions AS perms FROM chat_presence p LEFT JOIN users u ON u.id = p.user_id AND p.user_id > 0 WHERE p.seen > ? ORDER BY p.name COLLATE NOCASE LIMIT 100`, args: [now - 45000] })).rows;
+        online = pr.map((r) => { const o = Number(r.user_id) === 0; const role = o ? 'owner' : (ROLES[r.role] ? r.role : 'member'); const perms = o ? PERM_KEYS : effectivePerms({ role: r.role, permissions: r.perms }); return { name: r.name, role, staff: o || perms.includes('chatmod'), rank: chatRank(role, perms), room: r.room }; });
+        if (Math.random() < 0.03) await db.execute({ sql: 'DELETE FROM chat_presence WHERE seen < ?', args: [now - 3600e3] });
+      }
+      return send(res, 200, { me, ban: null, messages, removed, online, rooms: CHAT_ROOMS, now: Date.now() });
+    }
+
+    if (pathname === '/api/chatroom/send' && method === 'POST') {
+      if (ban) return send(res, 403, { error: ban.kind === 'kick' ? 'You were kicked. Try again in a moment.' : 'You are banned from the chatroom.', ban });
+      let body; try { body = await readJson(req, 4000); } catch { return send(res, 400, { error: 'Bad request.' }); }
+      const room = CHAT_ROOMS.includes(body.room) ? body.room : null;
+      const text = chatClean(body.text, CHAT_MAX);
+      if (!room) return send(res, 400, { error: 'Unknown room.' });
+      if (!text) return send(res, 400, { error: 'Type a message first.' });
+      if (chatLimited(pkey) || chatLimited('ip:' + ip, 30, 0)) return send(res, 429, { error: 'Slow down a little.' });
+      const ins = await db.execute({ sql: "INSERT INTO chat_messages (room, user_id, name, body, kind, created_at) VALUES (?,?,?,?,'msg',?)", args: [room, myId, myName, text, Date.now()] });
+      if (Math.random() < 0.02) await db.execute({ sql: 'DELETE FROM chat_messages WHERE created_at < ?', args: [Date.now() - 14 * 24 * 3600e3] });
+      return send(res, 201, { id: Number(ins.lastInsertRowid) });
+    }
+
+    if (pathname === '/api/chatroom/mod' && method === 'POST') {
+      if (!canMod) return send(res, 403, { error: 'Staff only.' });
+      let body; try { body = await readJson(req, 4000); } catch { return send(res, 400, { error: 'Bad request.' }); }
+      const action = body.action, reason = chatClean(body.reason, 140);
+      const room = CHAT_ROOMS.includes(body.room) ? body.room : 'general';
+      if (action === 'delete') {
+        const id = Number(body.messageId);
+        const m = (await db.execute({ sql: "SELECT m.id, m.user_id, m.kind, u.role AS role, u.permissions AS perms FROM chat_messages m LEFT JOIN users u ON u.id = m.user_id AND m.user_id > 0 WHERE m.id = ?", args: [id] })).rows[0];
+        if (!m) return send(res, 404, { error: 'Message not found.' });
+        const tRank = Number(m.user_id) === 0 && m.kind !== 'system' ? 100 : chatRank(m.role, effectivePerms({ role: m.role, permissions: m.perms }));
+        if (Number(m.user_id) !== myId && tRank >= myRank && !owner) return send(res, 403, { error: 'You can\'t remove a message from someone of equal or higher rank.' });
+        await db.execute({ sql: 'UPDATE chat_messages SET deleted = 1, del_at = ? WHERE id = ?', args: [Date.now(), id] });
+        return send(res, 200, { ok: true });
+      }
+      const tname = chatClean(body.name, 40).toLowerCase();
+      const t = tname ? (await db.execute({ sql: 'SELECT id, username, role, permissions FROM users WHERE username_lower = ?', args: [tname] })).rows[0] : null;
+      if (action === 'unban') {
+        if (!t) return send(res, 404, { error: 'No account with that name.' });
+        await db.execute({ sql: 'UPDATE chat_bans SET active = 0 WHERE user_id = ? AND active = 1', args: [Number(t.id)] });
+        await sysMsg(room, `${t.username} was unbanned by ${myName}`);
+        return send(res, 200, { ok: true });
+      }
+      if (action !== 'kick' && action !== 'ban') return send(res, 400, { error: 'Bad action.' });
+      if (!t) return send(res, 404, { error: 'No account with that name.' });
+      if (Number(t.id) === myId) return send(res, 400, { error: 'You can\'t do that to yourself.' });
+      const tRank = chatRank(ROLES[t.role] ? t.role : 'member', effectivePerms(t));
+      if (!owner && tRank >= myRank) return send(res, 403, { error: 'You can\'t moderate someone of equal or higher rank.' });
+      const now = Date.now();
+      let until = now + CHAT_KICK_MS, label = 'kicked';
+      if (action === 'ban') {
+        const d = CHAT_DURATIONS[body.duration];
+        if (d === undefined) return send(res, 400, { error: 'Pick a ban length.' });
+        until = d === 0 ? 0 : now + d; label = until === 0 ? 'banned permanently' : `banned for ${body.duration}`;
+      }
+      await db.execute({ sql: 'UPDATE chat_bans SET active = 0 WHERE user_id = ? AND active = 1', args: [Number(t.id)] });
+      await db.execute({ sql: 'INSERT INTO chat_bans (user_id, name, kind, reason, by_name, until, active, created_at) VALUES (?,?,?,?,?,?,1,?)', args: [Number(t.id), t.username, action, reason, myName, until, now] });
+      await db.execute({ sql: 'DELETE FROM chat_presence WHERE pkey = ?', args: ['u' + Number(t.id)] });
+      await sysMsg(room, `${t.username} was ${label} by ${myName}` + (reason ? ` (${reason})` : ''));
+      return send(res, 200, { ok: true });
+    }
+
+    if (pathname === '/api/chatroom/bans' && method === 'GET') {
+      if (!canMod) return send(res, 403, { error: 'Staff only.' });
+      const r = await db.execute({ sql: "SELECT name, kind, reason, by_name, until, created_at FROM chat_bans WHERE active = 1 AND kind = 'ban' AND (until = 0 OR until > ?) ORDER BY id DESC LIMIT 100", args: [Date.now()] });
+      return send(res, 200, { bans: r.rows.map((b) => ({ name: b.name, reason: b.reason, by: b.by_name, until: Number(b.until), at: Number(b.created_at) })) });
+    }
+    return send(res, 404, { error: 'Not found.' });
+  }
 
   /* ----- Posts page (news/write-ups): everyone reads; the owner and accounts with the "posts" permission write ----- */
   const nm = pathname.match(/^\/api\/news\/(\d+)$/);
