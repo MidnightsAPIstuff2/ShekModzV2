@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API | standy.best</title>
+    <style>:root{--accent:#e4e4e7;--accent-rgb:228 228 231;--accent-mid:#a1a1aa;--accent-dark:#52525b;--soft-rgb:212 212 216;--bg:#050506;--bg2:#0a0a0b}</style>
+    <script src="/maint.js"></script>
+    <script src="/theme.js"></script>
+    <script src="/announce.js"></script>
+    <script src="/fx.js" defer></script>
+    <script src="/tilt.js" defer></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+        * { box-sizing: border-box; }
+        html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--accent); font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace; }
+        .home { z-index: 40; position: fixed; top: 16px; left: 16px; display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border: 1px solid rgba(var(--accent-rgb)/0.4); border-radius: 10px; background: #000; color: var(--accent); text-decoration: none; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; transition: all .25s; }
+        .home:hover { background: var(--accent); color: #000; }
+        .wrap { position: relative; z-index: 10; width: 100%; max-width: 820px; margin: 0 auto; padding: 84px 16px 60px; }
+        .card { padding: 24px 26px; border: 1px solid rgba(var(--accent-rgb)/0.3); border-radius: 16px; background: rgba(10,10,12,.88); box-shadow: 0 0 22px rgba(var(--accent-rgb)/0.14); margin-bottom: 16px; }
+        .doc h1 { margin: 0 0 6px; font-size: clamp(22px, 5vw, 32px); text-align: center; text-shadow: 0 0 12px rgba(var(--accent-rgb)/0.6); }
+        .doc h2 { margin: 26px 0 8px; font-size: 14px; text-transform: uppercase; letter-spacing: .1em; }
+        .doc h3 { margin: 16px 0 4px; font-size: 13px; }
+        .doc p, .doc li { font-size: 13px; line-height: 1.75; color: rgb(var(--soft-rgb)); overflow-wrap: anywhere; }
+        .doc p { margin: 6px 0; } .doc ul { margin: 6px 0; padding-left: 20px; } .doc li { margin: 3px 0; }
+        .doc a { color: var(--accent); }
+        .doc code, pre { font-family: inherit; background: #000; border: 1px solid rgba(var(--accent-rgb)/0.2); border-radius: 6px; padding: 1px 6px; font-size: 12px; }
+        pre { display: block; padding: 12px; overflow-x: auto; line-height: 1.6; white-space: pre; margin: 8px 0; }
+        .meta { text-align: center; font-size: 11px; opacity: .55; margin: 0 0 18px; }
+        .notice { padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(var(--accent-rgb)/0.35); background: rgba(255,255,255,.04); font-size: 13px; line-height: 1.7; margin: 14px 0; }
+        .btn { display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px; border-radius: 10px; cursor: pointer; border: 1px solid rgba(var(--accent-rgb)/0.5); background: #000; color: var(--accent); font: 700 11px 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: .08em; text-decoration: none; }
+        .btn:hover { background: var(--accent); color: #000; } .btn:disabled { opacity: .4; }
+        input, textarea, select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(var(--accent-rgb)/0.35); background: #000; color: #fff; font: 12.5px 'JetBrains Mono', monospace; }
+        textarea { min-height: 90px; resize: vertical; line-height: 1.5; }
+        input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); }
+        label.l { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; opacity: .7; margin: 12px 0 5px; }
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } @media (max-width: 620px) { .row { grid-template-columns: 1fr; } }
+        table { width: 100%; border-collapse: collapse; font-size: 12px; } th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid rgba(var(--accent-rgb)/0.15); vertical-align: top; } th { opacity: .6; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; }
+        .foot { text-align: center; font-size: 11px; opacity: .6; display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-top: 8px; } .foot a { color: var(--accent); }
+        .ok { color: #86efac; } .bad { color: #f87171; }
+        [hidden] { display: none !important; }
+    </style>
+    <link href="/shine.css" rel="stylesheet">
+    <link href="/glass.css" rel="stylesheet">
+</head>
+<body>
+    <a class="home" href="/"><i class="fa-solid fa-house"></i> Home</a>
+    <main class="wrap">
+
+        <div class="card doc">
+<h1>standy.best API</h1>
+<div class="meta">Version 1 &middot; base URL <code>https://standy.best/api/v1</code> &middot; <a href="/api/v1/openapi.json">OpenAPI</a></div>
+<div class="notice">Data from the API is under CC BY-NC 4.0. Every response carries a <code>Link</code> license header. Each mod has a ready-made <code>license.attribution</code> line. <a href="/license/">License</a></div>
+
+<h2>Quick start</h2>
+<pre>curl https://standy.best/api/v1/mods?limit=5
+curl "https://standy.best/api/v1/mods?q=menu&amp;sort=downloads"
+curl -H "Authorization: Bearer sbk_xxxxxxxx_..." https://standy.best/api/v1/me</pre>
+
+<h2>Keys, scopes and what they can do</h2>
+<ul>
+<li>Reading public data needs no key. Rate limit: 120 requests a minute per connection.</li>
+<li>Make a key at <a href="/manage/tools/#keys">Staff tools &rarr; API keys</a> (needs an account). Keys get 600 requests a minute.</li>
+<li><code>read</code> scope: identify yourself and get the higher limit. <code>write</code> scope: manage mods, only as far as your own account is allowed (post, edit, delete). A key can never do more than the account that made it, and stops working if that account is banned or deleted.</li>
+<li>Send it as <code>Authorization: Bearer &lt;key&gt;</code>. The key is shown once, we only store a hash. Keys expire (default 180 days) and can be revoked any time. Treat a key like a password.</li>
+</ul>
+
+<h2>Security notes</h2>
+<ul>
+<li>Browsers may read public data from any website (CORS allows GET only, never with cookies). Writes are refused from other websites, use them from a server or an app.</li>
+<li>Writes need a key. Cookies are ignored when a key is sent.</li>
+<li>429 means slow down, the <code>Retry-After</code> header says how long. Every response has an <code>X-Request-Id</code>, include it if you report a problem.</li>
+<li>During maintenance the API answers <code>503</code> with <code>{"maintenance": true}</code>, except <code>/status</code>.</li>
+<li>List responses carry an <code>ETag</code>. Send <code>If-None-Match</code> to get a cheap <code>304</code>.</li>
+</ul>
+
+<h2>Endpoints</h2>
+<table><thead><tr><th>Method</th><th>Path (after /api/v1)</th><th>What</th></tr></thead><tbody><tr><td><code>GET</code></td><td><code>/status</code></td><td>Health and maintenance state</td></tr><tr><td><code>GET</code></td><td><code>/stats</code></td><td>Mod and download totals</td></tr><tr><td><code>GET</code></td><td><code>/mods</code></td><td>List mods. Query: q, status, author, sort (new, old, downloads, title), has_apk=1, limit (1 to 100), offset</td></tr><tr><td><code>GET</code></td><td><code>/mods/{id}</code></td><td>One mod, with attribution text and sideload info</td></tr><tr><td><code>GET</code></td><td><code>/mods/{id}/download</code></td><td>Counts a download and redirects to the file</td></tr><tr><td><code>GET</code></td><td><code>/mods/{id}/file</code></td><td>Sideload info: direct APK link, SHA-256, package, size, OBB link</td></tr><tr><td><code>POST</code></td><td><code>/mods</code></td><td>Create a mod <b>key: write</b></td></tr><tr><td><code>PUT</code></td><td><code>/mods/{id}</code></td><td>Edit a mod <b>key: write</b></td></tr><tr><td><code>DELETE</code></td><td><code>/mods/{id}</code></td><td>Delete a mod <b>key: write</b></td></tr><tr><td><code>PUT</code></td><td><code>/mods/{id}/file</code></td><td>Set sideload info <b>key: write</b></td></tr><tr><td><code>GET</code></td><td><code>/news</code></td><td>Posts page entries</td></tr><tr><td><code>GET</code></td><td><code>/devlogs</code></td><td>Devlogs</td></tr><tr><td><code>GET</code></td><td><code>/verify</code></td><td>?sha256= or ?token= : is this file or stamp ours?</td></tr><tr><td><code>GET</code></td><td><code>/registry?post_id=</code></td><td>Hashes and stamps for a mod <b>key: write</b></td></tr><tr><td><code>POST</code></td><td><code>/registry</code></td><td>Register an official file hash <b>key: write</b></td></tr><tr><td><code>POST</code></td><td><code>/stamps</code></td><td>Issue a signed stamp token for a release <b>key: write</b></td></tr><tr><td><code>GET</code></td><td><code>/me</code></td><td>Who a key belongs to <b>key</b></td></tr><tr><td><code>GET</code></td><td><code>/license</code></td><td>License text</td></tr><tr><td><code>GET</code></td><td><code>/openapi.json</code></td><td>OpenAPI 3 description (works in Postman, Swagger, code generators)</td></tr></tbody></table>
+
+<h2>Errors</h2>
+<pre>{ "error": "Human readable message", "request_id": "a1b2c3d4e5f6a7b8" }</pre>
+<p>Common codes: 400 bad input, 401 missing or bad key, 403 key not allowed to do that, 404 not found, 429 rate limited, 503 maintenance.</p>
+        </div>
+        <div class="foot"><a href="/privacy/">Privacy</a><a href="/license/">License</a><a href="/copyright/">Copyright</a><a href="/verify/">Verify a mod</a><a href="/api-docs/">API</a><a href="/rules/">Rules</a></div>
+    </main>
+
+</body>
+</html>
