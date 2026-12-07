@@ -31,6 +31,7 @@
     <span>staff@standy.best:~$ chat</span>
     <span><span class="owner">owner</span> <span class="admin">admin</span> <span class="moderator">moderator</span> <span class="custom">custom</span></span>
     <span class="sp"></span>
+    <a href="#" id="exp" style="display:none" title="Download the full chat log (owner only)">[ export log ]</a>
     <a href="/">[ exit ]</a>
   </div>
   <div id="log"><div class="sys">connecting...</div></div>
@@ -75,9 +76,28 @@
     var role = s.owner ? 'owner' : s.user ? s.user.role : 'member';
     if (!(s.permissions || []).includes('staffchat')) return denied('access denied: this room is for moderators and above.');
     meEl.textContent = name; meEl.className = 'p ' + role;
-    log.innerHTML = ''; sys('-- only mods and above can access --');
+    if (s.owner) document.getElementById('exp').style.display = '';
+    log.innerHTML = ''; sys('-- staff channel. moderators and above only. be nice. --');
     poll(); timer = setInterval(poll, 2500); msg.focus();
   }).catch(function () { denied('could not reach the server.'); });
+  var exporting = false;
+  document.getElementById('exp').addEventListener('click', function (e) {
+    e.preventDefault(); if (exporting) return; exporting = true;
+    var lines = [], after = 0;
+    sys('exporting...');
+    (function next() {
+      api('/api/staffchat/export?after=' + after).then(function (d) {
+        d.messages.forEach(function (m) { lines.push('[' + new Date(m.at).toISOString().replace('T', ' ').slice(0, 19) + ' UTC] ' + m.name + ' (' + m.roleLabel + ') > ' + m.text); after = m.id; });
+        if (!d.done) return next();
+        var head = '# standy.best staff chat export\n# exported ' + new Date().toISOString() + '\n# ' + lines.length + ' messages\n\n';
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([head + lines.join('\n') + '\n'], { type: 'text/plain;charset=utf-8' }));
+        a.download = 'standy-staffchat-' + new Date().toISOString().slice(0, 10) + '.txt';
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 30000);
+        sys('exported ' + lines.length + ' messages.'); exporting = false;
+      }).catch(function (er) { sys('export failed: ' + er.message); exporting = false; });
+    })();
+  });
   document.addEventListener('visibilitychange', poll);
   document.getElementById('in').addEventListener('submit', function (e) {
     e.preventDefault();
