@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Staff | standy.best</title>
     <style>:root{--accent:#e4e4e7;--accent-rgb:228 228 231;--accent-mid:#a1a1aa;--accent-dark:#52525b;--soft-rgb:212 212 216;--bg:#050506;--bg2:#0a0a0b}</style>
+    <script src="/maint.js"></script>
     <script src="/theme.js"></script>
     <script src="/announce.js"></script>
     <script src="/fx.js" defer></script>
@@ -131,13 +132,16 @@
         { perm: 'staffchat', icon: 'terminal', title: 'Staff chat', desc: 'Terminal chat for the team.', href: '/staffchat/' },
         { perm: 'posts', icon: 'newspaper', title: 'Posts', desc: 'Write news and write-ups for the Posts page.', href: '/posts/' },
         { perm: 'rules', icon: 'scale-balanced', title: 'Rules / TOS', desc: 'Edit the rules page. Admin edits wait for owner approval.', href: '/rules/' },
+        { perm: 'maintenance', icon: 'screwdriver-wrench', title: 'Maintenance mode', desc: 'Show the maintenance screen during big updates.', href: '/manage/tools/#maintenance' },
+        { any: true, icon: 'key', title: 'API keys', desc: 'Keys for apps like the PC app.', href: '/manage/tools/#keys' },
+        { perm: 'edit', icon: 'fingerprint', title: 'Sideload & copyright', desc: 'APK links for the PC app, file fingerprints, stamp tokens.', href: '/manage/tools/#copyright' },
         { owner: true, icon: 'users', title: 'Users', desc: 'Roles, permissions, bans.', href: '/?open=users' },
         { owner: true, icon: 'file-code', title: 'Create page', desc: 'Custom pages.', href: '/?open=pages' }
     ];
     function renderTiles() {
         var box = $('tiles'); box.textContent = '';
         TILES.forEach(function (t) {
-            if (t.owner ? !owner : !can(t.perm)) return;
+            if (t.any ? false : (t.owner ? !owner : !can(t.perm))) return;
             var a = el('a', 'tile'); a.href = t.href;
             var i = el('i', 'fa-solid fa-' + t.icon); a.appendChild(i);
             a.appendChild(el('b', '', t.title)); a.appendChild(el('span', 'd', t.desc));
@@ -254,7 +258,7 @@
         var s;
         try { s = await api('/api/session'); } catch (e) { s = {}; }
         owner = !!s.owner; perms = new Set(s.permissions || []);
-        var any = owner || perms.size > 0 && ['post','edit','delete','announce','theme','inbox','devlog','sounds','beta','staffchat','publish'].some(function (p) { return perms.has(p); });
+        var any = owner || perms.size > 0 && ['post','edit','delete','announce','theme','inbox','devlog','sounds','beta','staffchat','publish','maintenance'].some(function (p) { return perms.has(p); });
         if (!any) { $('denied').hidden = false; $('who').textContent = ''; return; }
         $('who').textContent = owner ? 'Signed in as OWNER' : 'Signed in as ' + (s.user ? s.user.username + ' · ' + s.user.roleLabel : '');
         $('app').hidden = false;
