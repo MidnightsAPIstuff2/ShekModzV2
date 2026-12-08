@@ -84,10 +84,13 @@ input:focus, textarea:focus, select:focus { border-color: rgba(255,255,255,.38) 
 .rounded-full.border { backdrop-filter: blur(10px); }
 
 /* ---- 3D tilt (tilt.js) ---- */
-[data-tilt], #postsContainer > div, .mod, .tile { transform-style: preserve-3d; will-change: transform; transition: transform .45s cubic-bezier(.2,.7,.2,1), border-color .25s, box-shadow .3s, background-color .25s; }
+[data-tilt], #postsContainer > div, .mod, .tile { transition: transform .45s cubic-bezier(.2,.7,.2,1), border-color .25s, box-shadow .3s, background-color .25s; }
 .tilt-live { transition: transform .08s linear, border-color .25s, box-shadow .3s, background-color .25s !important; }
 .tilt-live { box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 22px 50px rgba(0,0,0,.5), 0 0 30px rgba(var(--accent-rgb) / .14) !important; }
 @media (hover: none), (prefers-reduced-motion: reduce) {
   [data-tilt], #postsContainer > div, .mod, .tile { transform: none !important; will-change: auto; }
   body::before { animation: none; transform: none; }
 }
+
+/* big title: it is plain text with a gradient, so no box shadow or top edge line (that was the grey bar) */
+h1.tilt-live, .chrome-gradient.tilt-live { box-shadow: none !important; }
