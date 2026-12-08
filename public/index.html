@@ -1504,7 +1504,7 @@
                     </div>
                     <div>
                         <div class="pt-4 border-t border-white/10 flex justify-between items-center text-xs font-mono mb-4">
-                            <span class="text-soft/50">by <strong class="text-white">${esc(post.author)}</strong></span>
+                            <span class="text-soft/50">by ${post.authorUser ? `<a href="/u/${encodeURIComponent(post.authorUser)}" class="font-bold text-white underline decoration-white/30 underline-offset-4 hover:decoration-white transition" title="View ${esc(post.authorUser)}'s profile">${esc(post.author)}</a>` : `<strong class="text-white">${esc(post.author)}</strong>`}</span>
                             <span class="text-soft/50" title="Downloads"><i class="fa-solid fa-download text-[10px]"></i> <strong class="text-white">${Number(post.downloads || 0).toLocaleString()}</strong></span>
                         </div>
                         <div class="flex items-center gap-2">
