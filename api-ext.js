@@ -203,6 +203,7 @@ function modOut(c, r, f) {
     id: p.id, title: p.title, author: p.author, status: p.status, description: p.desc, version: p.version,
     downloads: p.downloads, created: p.date,
     image: p.image ? base + p.image : null,
+    author_profile: p.authorUser ? base + '/u/' + encodeURIComponent(p.authorUser) : null,
     page: base + '/mod/' + p.id,
     download: base + '/api/v1/mods/' + p.id + '/download',
     sideload: f ? { apk_url: f.direct_url || null, sha256: f.sha256 || null, package: f.package || null, size: Number(f.size) || null, obb_url: f.obb_url || null, notes: f.notes || '' } : null,
