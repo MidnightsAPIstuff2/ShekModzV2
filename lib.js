@@ -746,8 +746,9 @@ function validatePost(b) {
   return { post };
 }
 const rowToPost = (r) => ({ id: Number(r.id), title: r.title, author: r.author, status: r.status, desc: r.description, fileLink: r.file_link, date: r.created_at, version: r.version || '', downloads: Number(r.downloads) || 0,
-  image: r.img_v ? '/api/posts/' + Number(r.id) + '/image?v=' + Number(r.img_v) : null });
-const POST_SELECT = 'SELECT p.*, (SELECT updated FROM post_images WHERE post_id = p.id) AS img_v FROM posts p';
+  image: r.img_v ? '/api/posts/' + Number(r.id) + '/image?v=' + Number(r.img_v) : null,
+  authorUser: r.author_user ? String(r.author_user) : null });
+const POST_SELECT = 'SELECT p.*, (SELECT updated FROM post_images WHERE post_id = p.id) AS img_v, (SELECT username FROM users WHERE username_lower = lower(p.author)) AS author_user FROM posts p';
 
 /* optional mod picture: the page sends a small resized data URL; only real jpeg/png/webp bytes are accepted */
 const MAX_IMAGE_B64 = 600_000;
