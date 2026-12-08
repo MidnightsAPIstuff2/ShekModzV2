@@ -24,7 +24,7 @@
     if (x < -0.05 || x > 1.05 || y < -0.05 || y > 1.05) return;
     var m = maxFor(cur, r);
     var ry = (x - 0.5) * 2 * m, rx = -(y - 0.5) * 2 * m;
-    cur.style.transform = 'perspective(1000px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) translateZ(0) scale3d(1.015,1.015,1.015)';
+    cur.style.transform = 'perspective(1000px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg)';
     cur.style.setProperty('--gx', Math.round(px - r.left) + 'px');
     cur.style.setProperty('--gy', Math.round(py - r.top) + 'px');
   }
