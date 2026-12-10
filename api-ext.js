@@ -291,6 +291,30 @@ async function handle(c) {
     return true;
   }
 
+  /* ----- loading screen settings (public read, owner write) ----- */
+  if (pathname === '/api/loader') {
+    const db = await c.getDb();
+    const defaults = { enabled: true, once: true, minMs: 1200, maxMs: 5000, text: 'loading', art: '' };
+    if (method === 'GET') {
+      let v = {};
+      try { const r = (await db.execute({ sql: 'SELECT value FROM settings WHERE key = ?', args: ['loader'] })).rows[0]; if (r) v = JSON.parse(String(r.value)); } catch (e) { /* defaults */ }
+      c.send(res, 200, Object.assign({}, defaults, v), { 'Cache-Control': 'public, max-age=0, s-maxage=30, stale-while-revalidate=120' });
+      return true;
+    }
+    if (method === 'PUT') {
+      const auth = await c.getAuth(req);
+      if (!auth || !auth.owner) { c.send(res, auth ? 403 : 401, { error: 'Only the owner can change the loading screen.' }); return true; }
+      let b; try { b = await c.readJson(req, 20_000); } catch { c.send(res, 400, { error: 'Bad request.' }); return true; }
+      const art = String(b.art || '').replace(/\r/g, '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').split('\n').slice(0, 60).map((l) => l.slice(0, 160).replace(/\s+$/, '')).join('\n').slice(0, 4000);
+      const v = { enabled: !!b.enabled, once: !!b.once, minMs: num(b.minMs, 1200, 0, 10000), maxMs: num(b.maxMs, 5000, 500, 15000), text: clean(b.text, 40), art };
+      if (v.maxMs < v.minMs) v.maxMs = v.minMs;
+      await db.execute({ sql: 'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value', args: ['loader', JSON.stringify(v)] });
+      c.send(res, 200, Object.assign({ ok: true }, v));
+      return true;
+    }
+    c.send(res, 405, { error: 'Method not allowed.' }); return true;
+  }
+
   if (await gate(c)) return true;
 
   /* ----- API keys (managed from the site, logged-in only; a key can never make keys) ----- */
